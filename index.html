@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Den fraktala organisationen – en kurs om Viable System Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: calm workbook, clear working parts (same series as Strategi nivå 1, System Dynamics and Python)
+   IDEA an organisation as a nervous system: tools you can pull to see overload, oscillation, drift and missed alarms
+   PICTURE each module opens with a live tool; the overview carries a clickable VSM diagram
+   COLOUR white ground, ink, blue for management/control, vermilion for environment/alarm, green for operations
+   TYPE Archivo 800 display + Inter text */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#11151b,#e9ecf1);--mut:light-dark(#5a6270,#9aa3b1);--line:light-dark(#dfe3ea,#2a303a);--panel:light-dark(#f3f6fa,#161a21);--water:light-dark(#1557d6,#5b93ff);--waterl:light-dark(#d9e6ff,#1b2c4d);--hot:light-dark(#d9480f,#ff7a3d);--hotl:light-dark(#ffe6d9,#3b2217);--ok:light-dark(#1f7a3d,#57c27a);--okl:light-dark(#e1f4e7,#15301f);--band:light-dark(#0f2a5c,#0b1730)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:800}
+h2{font-size:clamp(24px,2.6vw,30px);font-weight:800;margin-top:.2em}
+h3{font-size:19px;font-weight:600}
+p{margin:0 0 .9em;max-width:68ch}
+a{color:var(--water)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.band{padding-block:clamp(24px,3.5vw,52px)}
+.lead{font-size:17px;color:var(--mut);max-width:62ch}
+nav.top{position:sticky;top:0;z-index:5;background:var(--band);color:#fff}
+nav.top .wrap{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;min-height:58px;padding-block:6px}
+.brand{font-family:Archivo,sans-serif;font-weight:800;font-size:17px;margin-right:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:4px}
+.tabs a{color:#cfdcff;text-decoration:none;padding:9px 12px;border-radius:8px;font-weight:600;font-size:15px;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.tabs a[aria-current=page]{background:#fff;color:#0f2a5c}
+.tabs a .ck{font-size:13px;color:#7fe0a0}
+.prog{font-size:14px;color:#cfdcff;white-space:nowrap}
+.view{display:none}
+.view.on{display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.grid2e{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.fig{position:relative;min-height:380px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.ctl{margin-bottom:12px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:15px;font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums;color:var(--water);white-space:nowrap}
+.ctl small{display:block;color:var(--mut);font-size:13px}
+input[type=range]{width:100%;accent-color:var(--water);height:32px}
+select{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--water)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+button.pri{background:var(--water);border-color:var(--water);color:#fff}
+button.hot{background:var(--hot);border-color:var(--hot);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:40px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--water);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin:12px 0}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.stat b{display:block;font:800 clamp(20px,2.4vw,26px) Archivo,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat span{font-size:13px;color:var(--mut)}
+.say{font-size:14px;min-height:36px;padding:0 12px;color:var(--mut)}
+.sec{border-top:1px solid var(--line)}
+.sechead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 22px}
+.lv{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.lv.on{border-color:var(--water);background:var(--waterl)}
+.lv b{font-family:Archivo,sans-serif;font-size:17px}
+.lv p{font-size:14px;color:var(--mut);margin:.2em 0 0}
+.route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.st{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.st .n{font:800 22px Archivo,sans-serif;color:var(--mut)}
+.st h3{font-size:15px;margin:.2em 0 .3em}
+.st p{font-size:13px;color:var(--mut);margin:0}
+.st.pilot{border-color:var(--water);background:var(--waterl)}
+.st.pilot .n{color:var(--water)}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:2px 8px;background:var(--water);color:#fff;margin-top:6px;text-decoration:none}
+.chip.g{background:var(--line);color:var(--mut)}
+.q{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;background:var(--bg)}
+.q p{font-weight:600;margin-bottom:.5em}
+.q label{display:flex;gap:10px;align-items:flex-start;padding:7px 4px;border-radius:8px;cursor:pointer}
+.q label:hover{background:var(--panel)}
+.q input{width:18px;height:18px;margin-top:3px;flex:none}
+.fb{font-size:15px;margin-top:6px;display:none}
+.fb.on{display:block}
+.fb.r{color:var(--ok)}
+.fb.w{color:var(--hot)}
+.eq{font:14px/1.6 ui-monospace,Menlo,monospace;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;white-space:pre}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.card .ans{display:none;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.card .ans.on{display:block}
+.note{font-size:13px;color:var(--mut)}
+.task{border-left:4px solid var(--water);background:var(--panel);border-radius:0 12px 12px 0;padding:16px 18px}
+.task ol{margin:0;padding-left:1.3em;max-width:68ch}
+.done{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px}
+ul{padding-left:1.2em;max-width:68ch}
+li{margin-bottom:.35em}
+.cU{color:var(--hot);font-weight:600}.cF{color:var(--water);font-weight:600}.cS{color:var(--ok);font-weight:600}
+.warn{background:var(--hotl);border-radius:10px;padding:10px 12px;font-size:15px;margin:0}
+.okmsg{background:var(--okl);border-radius:10px;padding:10px 12px;font-size:15px;margin:0}
+
+/* VSM additions */
+.vsm{width:100%;height:auto;display:block}
+.vsm text{font:13px Inter,sans-serif;fill:var(--ink);stroke:none}
+.vsm .sub{font-size:11px;fill:var(--mut)}
+.vsm .hit{cursor:pointer}
+.vsm .hit:hover .bx,.vsm .hit:focus .bx{stroke:var(--water);stroke-width:2.5}
+.vsm .hit:focus{outline:none}
+.vsm .bx{fill:var(--bg);stroke:var(--ink);stroke-width:1.4;transition:fill .2s}
+.vsm .env{fill:var(--hotl);stroke:var(--hot);stroke-width:1.2}
+.vsm .op{fill:var(--okl);stroke:var(--ok);stroke-width:1.4}
+.vsm .ln{stroke:var(--mut);stroke-width:1.3;fill:none}
+.vsm .alg{stroke:var(--hot);stroke-width:1.3;fill:none;stroke-dasharray:5 4}
+.vsm .sel .bx{fill:var(--waterl);stroke:var(--water);stroke-width:2.5}
+.vsm .w1 .bx{fill:light-dark(#fff1e8,#3a2418)}.vsm .w2 .bx{fill:light-dark(#ffd9c2,#5a2c16)}.vsm .w3 .bx{fill:light-dark(#ffb48a,#7a3412)}
+.sysinfo{min-height:220px}
+.sysinfo .tag{display:inline-block;font:800 13px Archivo,sans-serif;color:#fff;background:var(--water);border-radius:6px;padding:2px 8px;margin-bottom:6px}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:7px 4px;border-radius:8px;cursor:pointer;font-size:15px}
+.chk label:hover{background:var(--panel)}
+.chk input{width:18px;height:18px;margin-top:3px;flex:none}
+.qbox{border:2px solid var(--water);border-radius:14px;padding:16px 18px;background:var(--waterl);margin:18px 0}
+.qbox p{margin:0;font-size:18px;font-weight:600;max-width:none}
+.tree2{display:block;width:100%;height:auto}
+.tree2 text{font:12px Inter,sans-serif;fill:var(--ink);stroke:none}
+@media(max-width:1000px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}.cards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.grid2,.grid2e{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fig{min-height:320px}table{font-size:13px}th,td{padding:6px 4px}.brand{width:100%}.bars .br{grid-template-columns:7em minmax(0,1fr) 4em}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+  <div class="brand">Den fraktala organisationen</div>
+  <div class="tabs">
+    <a href="#oversikt" data-v="oversikt">Översikt</a>
+    <a href="#modul-1" data-v="modul-1">1 Varietet <span class="ck" id="ck1"></span></a>
+    <a href="#modul-2" data-v="modul-2">2 Autonomi <span class="ck" id="ck2"></span></a>
+    <a href="#modul-3" data-v="modul-3">3 Samordning <span class="ck" id="ck3"></span></a>
+    <a href="#modul-4" data-v="modul-4">4 Sammanhållning <span class="ck" id="ck4"></span></a>
+    <a href="#modul-5" data-v="modul-5">5 Prestation <span class="ck" id="ck5"></span></a>
+    <a href="#modul-6" data-v="modul-6">6 Framtid <span class="ck" id="ck6"></span></a>
+    <a href="#modul-7" data-v="modul-7">7 Identitet <span class="ck" id="ck7"></span></a>
+    <a href="#modul-8" data-v="modul-8">8 Diagnos <span class="ck" id="ck8"></span></a>
+  </div>
+  <div class="prog" id="prog">0 av 8 moduler klara</div>
+</div></nav>
+
+<main>
+<!-- ================= ÖVERSIKT ================= -->
+<section class="view" id="v-oversikt">
+  <div class="band"><div class="wrap">
+    <h1>Den fraktala organisationen</h1>
+    <p class="lead">En svensk, interaktiv kurs om Viable System Model (VSM), Stafford Beers modell av vad en organisation behöver för att överleva och utvecklas över tid. Kursen följer upplägget i Patrick Hoverstadts bok <i>The Fractal Organization: Creating Sustainable Organizations with the Viable System Model</i> (Wiley, 2008). Den omfattar åtta pass à cirka fem timmar, totalt ungefär 40 timmar.</p>
+    <div class="qbox"><p>Kursens huvudfråga: Hur organiserar vi ansvar, beslut och informationsflöden så att verksamheten kan hålla ihop, lära och förnya sig utan att allt måste styras från toppen?</p></div>
+    <div class="route" id="route"></div>
+    <p class="note" style="margin-top:10px">Klicka på ett pass för att börja. Gör passen i ordning: varje pass bygger på de tidigare, och pass 8 samlar dina analyser till en diagnos av en organisation du känner.</p>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2">
+    <div class="panel">
+      <svg class="vsm" id="vsmMain" viewBox="0 0 660 580" role="img" aria-label="Viable System Model: klicka på en del för att läsa om den"></svg>
+      <p class="note" style="margin:6px 0 0">Klicka på en del av modellen. Röda former är omvärlden, gröna är verksamheten, rutorna är ledningsfunktioner. Den streckade linjen är den algedoniska kanalen, larmvägen förbi hierarkin.</p>
+    </div>
+    <div class="panel sysinfo" id="vsmInfo" aria-live="polite"></div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>Fem funktioner, på varje nivå</h2><button class="say" data-say="#fem">▶ Läs upp</button></div>
+      <div id="fem">
+        <p>VSM beskriver fem funktioner som varje livskraftig organisation behöver. Det är <b>funktioner, inte fem chefsnivåer eller fem avdelningar</b>. En och samma person kan utföra flera av dem, och en funktion kan vara utspridd över många personer.</p>
+        <p><b>Fraktal</b> betyder att samma grundprinciper återkommer på flera nivåer. Ett team, en avdelning, en förvaltning och hela organisationen behöver var för sig kunna utföra sitt uppdrag, samordna sina delar, hantera resurser, se framåt och veta vad de är till för. Det betyder inte att alla enheter ska se likadana ut, utan att motsvarande funktioner måste finnas på varje nivå.</p>
+        <p>Den centrala frågan blir därför hur lokal självständighet kan förenas med en fungerande helhet.</p>
+      </div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Funktion</th><th>Frågan den hanterar</th><th>Pass</th></tr></thead>
+      <tbody>
+        <tr><td><b>1</b> Operativ verksamhet</td><td>Hur skapar vi värde och utför vårt uppdrag?</td><td>2</td></tr>
+        <tr><td><b>2</b> Samordning</td><td>Hur får vi verksamhetens delar att fungera tillsammans?</td><td>3</td></tr>
+        <tr><td><b>3</b> Intern styrning</td><td>Hur fördelar vi resurser och säkerställer att helheten fungerar här och nu?</td><td>4–5</td></tr>
+        <tr><td><b>3*</b> Granskning</td><td>Stämmer bilden i rapporterna med hur det faktiskt är?</td><td>4</td></tr>
+        <tr><td><b>4</b> Omvärld och framtid</td><td>Vilka förändringar behöver vi förstå och anpassa oss till?</td><td>6</td></tr>
+        <tr><td><b>5</b> Identitet och inriktning</td><td>Vilka är vi, vilket är vårt syfte och vilka principer ska styra oss?</td><td>7</td></tr>
+      </tbody>
+    </table></div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>Så arbetar du i kursen</h2><button class="say" data-say="#how">▶ Läs upp</button></div>
+      <div id="how">
+        <p><b>Gissa först, pröva sedan.</b> Varje modul har frågor där du förutsäger vad som händer innan du drar i reglagen. Organisationer beter sig ofta annorlunda än vi tror: samordning som tas bort ger svängningar, fler rapporter ger sämre kunskap, effektivisering kan göra en organisation sårbar. Gissningen visar var din intuition brister.</p>
+        <p><b>Verktygen är förenklade modeller.</b> De visar principer, inte prognoser. Siffrorna är påhittade och valda för att göra mönstret tydligt.</p>
+        <p><b>Din egen organisation.</b> Välj tidigt en organisation du känner väl: din arbetsplats, en kund eller en förening. Varje pass slutar med frågor som du besvarar på högst två sidor. I pass 8 samlas svaren till en diagnos.</p>
+        <p><b>Uppläsning</b> använder webbläsarens inbyggda svenska röst. <b>Framsteg</b> och texter sparas i den här webbläsaren.</p>
+      </div>
+    </div>
+    <div>
+      <h2>Kursens mål</h2>
+      <p>Efter kursen ska du kunna:</p>
+      <ul>
+        <li>förklara varför en organisation behöver lika mycket handlingsutrymme som den omvärld den möter, och hur det kan uppnås</li>
+        <li>beskriva de fem funktionerna och känna igen dem, eller deras frånvaro, i en verklig organisation</li>
+        <li>avgöra vilka beslut som bör fattas lokalt och vilka som kräver helheten</li>
+        <li>se hur strategi, styrning, uppföljning och förändring hänger ihop i stället för att vara separata processer</li>
+        <li>göra en strukturerad VSM-diagnos och föreslå åtgärder</li>
+      </ul>
+      <h3 style="margin-top:1.2em">Tidsåtgång per pass</h3>
+      <p>Ungefär 1 timme teori, 1–2 timmar med verktyg, experiment och självtest, och 2 timmar på analysen av din egen organisation. Har du boken, läs kapitlen som anges i varje pass.</p>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>Koppling till strategikursen</h2><button class="say" data-say="#koppl">▶ Läs upp</button></div>
+      <div id="koppl">
+        <p>Kursen fungerar fristående, men den knyter an till två frågor från strategikursen, nivå 1.</p>
+        <p><b>Strategi är ingen organisatorisk nivå.</b> Det är lätt att likställa strategiskt arbete med ledningsgruppen. I det fraktala perspektivet behöver varje delverksamhet hantera sin egen framtid och omvärld, inom sitt mandat. En vårdcentral, en produktionslinje och ett IT-team har alla en omvärld som förändras. Det tas upp i pass 2 och 6.</p>
+        <p><b>Separata processer för varje tema försvagar helheten.</b> Strategi, riskhantering, budget, uppföljning och förändringsarbete hanteras ofta av olika specialister i olika årshjul. Hoverstadts poäng är att det är nära sammanhängande delar av samma ledningsförmåga. När de delas upp tappar organisationen förmågan att agera samlat. Det tas upp i pass 4, 5 och 6.</p>
+      </div>
+    </div>
+    <div>
+      <h2>Bokens kapitel och kursens pass</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Kapitel i Hoverstadt (2008)</th><th>Pass</th></tr></thead>
+        <tbody>
+          <tr><td>1–3 Organisationskrisen, managementmyter, översikt av VSM</td><td>1</td></tr>
+          <tr><td>4 Autonomi och kontroll · 5 Värdeskapandets struktur</td><td>2</td></tr>
+          <tr><td>6 Samordning</td><td>3</td></tr>
+          <tr><td>7 Sammanhållning och prestationsstyrning · 8 Integritet och granskning för förtroende</td><td>4</td></tr>
+          <tr><td>9 Prestation och livskraft</td><td>5</td></tr>
+          <tr><td>10 Omvärldsbevakning · 11 Strategisk risk · 12 Strategi · 13 Innovation</td><td>6</td></tr>
+          <tr><td>14 Att leda förändring · 15 Identitet och syfte · 16 Styrning</td><td>7</td></tr>
+          <tr><td>Bilaga: modelleringsprocessen</td><td>8</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note" style="margin-top:8px">Kapitelrubrikerna är översatta. Kurstexten är en egen sammanställning och återger inte bokens text.</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= MODUL 1 ================= -->
+<section class="view" id="v-modul-1">
+  <div class="band"><div class="wrap">
+    <h1>Modul 1: Livskraft och varietet</h1>
+    <p class="lead">En kundtjänst möter hundratals olika slags ärenden varje vecka. Medarbetarna kan bara hantera en del av dem, och resten fastnar, skickas vidare eller hamnar hos chefen. Verktyget visar Ashbys lag: bara variation kan hantera variation. Dra i reglagen och se hur mycket som blir ohanterat.</p>
+    <div class="grid2">
+      <div class="panel">
+        <div class="bars" id="varBars" style="margin-top:6px"></div>
+        <div class="stats">
+          <div class="stat"><b id="vRes">–</b><span>Varietet som når enheten</span></div>
+          <div class="stat"><b id="vCap" class="cF">–</b><span>Enhetens kapacitet</span></div>
+          <div class="stat"><b id="vUn" class="cU">–</b><span>Ohanterat, eskaleras eller köar</span></div>
+          <div class="stat"><b id="vBoss">–</b><span>Chefens belastning</span></div>
+        </div>
+        <p id="vMsg" class="okmsg"></p>
+      </div>
+      <div class="panel">
+        <div class="ctl"><label for="vE">Omvärldens varietet <output id="ovE"></output></label><input type="range" id="vE" min="200" max="2000" step="50" value="1000"><small>Antal olika slags situationer per vecka</small></div>
+        <div class="ctl"><label for="vD">Dämpning <output id="ovD"></output></label><input type="range" id="vD" min="0" max="80" step="5" value="30"><small>Standardiserat erbjudande, självservice, tydliga regler som filtrerar bort variation</small></div>
+        <div class="ctl"><label for="vN">Medarbetare med befogenhet <output id="ovN"></output></label><input type="range" id="vN" min="0" max="20" step="1" value="6"><small>Hur många som får lösa ärenden själva</small></div>
+        <div class="ctl"><label for="vB">Befogenhet och kunnande <output id="ovB"></output></label><input type="range" id="vB" min="1" max="5" step="1" value="2"><small>Förstärkning: utbildning, mandat, IT-stöd. 1 = följer manus, 5 = löser det mesta</small></div>
+        <div class="row"><button id="vReset">Återställ</button></div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>1.1 Organisationens kris</h2><button class="say" data-say="#t11">▶ Läs upp</button></div>
+      <div id="t11">
+        <p>Hoverstadt börjar i en iakttagelse som de flesta känner igen: organisationer med kompetenta, engagerade människor fungerar ändå dåligt. Beslut tar för lång tid, enheter motarbetar varandra, förändringar rinner ut i sanden och ledningen får veta om problem när det är för sent.</p>
+        <p>Den vanliga förklaringen är personerna: fel chef, fel kultur, för lite engagemang. VSM pekar någon annanstans. Många problem sitter i <b>strukturen</b>, i hur delarna är kopplade till varandra och hur information rör sig. Byter man människor men behåller strukturen återkommer ofta samma problem.</p>
+        <p>Med struktur menas här inte organisationsschemat. Schemat visar vem som rapporterar till vem. Det säger lite om hur arbetet faktiskt samordnas, hur resurser fördelas eller hur organisationen upptäcker att omvärlden förändras.</p>
+      </div>
+    </div>
+    <div>
+      <div class="sechead"><h2>1.2 Myter som styr hur vi ser</h2><button class="say" data-say="#t12">▶ Läs upp</button></div>
+      <div id="t12">
+        <p>Varje chef har en modell av hur organisationer fungerar, ofta outtalad. Modellen avgör vad hon ser och vad hon gör, och därför tenderar den att bekräfta sig själv. Några vanliga antaganden som VSM ifrågasätter:</p>
+        <ul>
+          <li><b>Hierarkin är organisationen.</b> Den som ritar en pyramid ser kommandovägar. Den ser inte samordning i sidled, informella nätverk eller kundens väg genom verksamheten.</li>
+          <li><b>Kontroll betyder att toppen bestämmer.</b> I VSM handlar kontroll om att systemet håller sig inom acceptabla gränser. Det kan ske på många sätt, och oftast bäst lokalt.</li>
+          <li><b>Mer information uppåt ger bättre styrning.</b> Ledningen kan inte hantera all variation nedanför. Den drunknar, eller filtrerar bort det viktiga.</li>
+          <li><b>Strategi, styrning och förändring är olika saker.</b> De är delar av samma förmåga att anpassa sig. Pass 6 återkommer till det.</li>
+        </ul>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>1.3 Vad betyder livskraftig?</h2><button class="say" data-say="#t13">▶ Läs upp</button></div>
+      <div id="t13">
+        <p>Beer definierade ett livskraftigt system som ett system som kan <b>upprätthålla en egen existens</b> över tid, i en omvärld som förändras. Det är ett högre krav än att vara lönsam eller effektiv i dag. Många organisationer har varit mycket effektiva strax före sin kollaps.</p>
+        <p>Livskraft kräver två saker samtidigt. Organisationen måste klara <b>här och nu</b>: leverera, hålla ihop och använda sina resurser väl. Och den måste klara <b>där och sedan</b>: upptäcka förändringar i omvärlden och ställa om innan det är för sent.</p>
+        <p>Ordet gäller även offentlig sektor. En myndighet går inte i konkurs, men den kan förlora sitt mandat, sitt förtroende eller sin förmåga att lösa uppdraget. Den kan också bli kvar som skal, med budget och personal men utan verklig funktion.</p>
+      </div>
+    </div>
+    <div>
+      <div class="sechead"><h2>1.4 Varietet och Ashbys lag</h2><button class="say" data-say="#t14">▶ Läs upp</button></div>
+      <div id="t14">
+        <p><b>Varietet</b> är antalet möjliga tillstånd i ett system. En strömbrytare har varietet två. En kundtjänst har så många som det finns olika slags ärenden. Omvärlden har alltid mer varietet än organisationen, och organisationen har mer än ledningen.</p>
+        <p>Cybernetikern W. Ross Ashby formulerade <b>lagen om nödvändig varietet</b>: ett system kan bara styra det det har lika mycket variation som. Den som ska hantera tusen slags situationer behöver tusen slags svar, annars blir något ohanterat.</p>
+        <p>Det finns två sätt att få balans. Man kan <b>dämpa</b> den varietet som kommer in, till exempel med ett standardiserat erbjudande, självservice, triage eller tydliga regler. Eller man kan <b>förstärka</b> den egna förmågan, med delegering, utbildning, bättre IT-stöd och mandat att lösa problem där de uppstår. Båda behövs. Fel dämpning gör att organisationen inte ser det som är viktigt. För lite förstärkning gör att allt hamnar hos några få.</p>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap">
+    <h2>1.5 Experiment</h2>
+    <p>Gissa först. Kör sedan experimentet, så ställs verktyget högst upp in.</p>
+    <div class="cards" id="exps1"></div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>1.6 Modellens fem funktioner</h2><button class="say" data-say="#t16">▶ Läs upp</button></div>
+      <div id="t16">
+        <p>Beer byggde VSM genom att fråga vad som måste finnas för att ett system ska vara livskraftigt. Svaret blev fem funktioner som du ser i diagrammet på översiktssidan:</p>
+        <ul>
+          <li><b>System 1</b> gör jobbet: de delar som skapar värde för omvärlden.</li>
+          <li><b>System 2</b> dämpar svängningar och konflikter mellan delarna.</li>
+          <li><b>System 3</b> håller ihop helheten här och nu, fördelar resurser och följer upp. <b>3*</b> granskar direkt i verksamheten.</li>
+          <li><b>System 4</b> ser utåt och framåt.</li>
+          <li><b>System 5</b> balanserar 3 och 4 och bär identiteten.</li>
+        </ul>
+        <p>Varje del av System 1 är i sin tur ett livskraftigt system med samma fem funktioner. Det är det fraktala. Pass 2 går igenom det.</p>
+      </div>
+    </div>
+    <div>
+      <div class="sechead"><h2>1.7 Kritisera bilden</h2><button class="say" data-say="#t17">▶ Läs upp</button></div>
+      <div id="t17">
+        <ul>
+          <li><b>Metafor eller lag?</b> Beer härledde modellen bland annat från nervsystemet. Kritiker menar att organisationer är sociala system där människor har egna mål, och att biologiska liknelser kan dölja konflikter och maktfrågor.</li>
+          <li><b>Svårt att mäta.</b> Varietet går sällan att räkna exakt. I praktiken används begreppet för att jämföra storleksordningar och hitta obalanser, inte för att räkna.</li>
+          <li><b>Modellen säger vad, inte hur.</b> VSM säger att samordning måste finnas, men inte hur den ska utformas. Det kräver kunskap om verksamheten.</li>
+          <li><b>Risk för mekanisk tillämpning.</b> Att rita fem rutor på ett papper är ingen diagnos. Värdet ligger i frågorna modellen tvingar fram.</li>
+        </ul>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap">
+    <h2>Din egen organisation</h2>
+    <div class="task">
+      <p>Välj den organisation du ska följa genom kursen. Bestäm vilken del du tittar på, <b>systemet i fokus</b>: hela organisationen, en förvaltning eller en avdelning. Skriv högst två sidor:</p>
+      <ol>
+        <li>Vad gör systemet i fokus, i praktiken? Beer sa att ett systems syfte är det det faktiskt gör. Jämför med vad det säger att det gör.</li>
+        <li>Vilken omvärld möter det: kunder, brukare, leverantörer, regelverk, politiker? Var är variationen störst?</li>
+        <li>Var finns obalanser i varietet: var drunknar man i ärenden, var köar det, vad hamnar hos några få personer?</li>
+        <li>Vilka dämpare och förstärkare finns i dag? Finns det dämpare som filtrerar bort sådant organisationen borde se?</li>
+      </ol>
+      <p class="note">Läs i boken: kapitel 1–3.</p>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap">
+    <h2>Självtest</h2>
+    <div class="grid2e" id="quiz1"></div>
+    <div class="done"><button class="pri" id="done1">Markera modulen som klar</button><span class="note" id="score1"></span></div>
+  </div></div>
+</section>
+
+<!-- ================= MODUL 2 ================= -->
+<section class="view" id="v-modul-2">
+  <div class="band"><div class="wrap">
+    <h1>Modul 2: Autonomi och värdeskapande</h1>
+    <p class="lead">En organisation med flera enheter. Varje enhet möter sin egen omvärld och fattar beslut varje vecka. Hur många av besluten ska lyftas till ledningen? Verktyget visar avvägningen: för mycket uppåt ger kö och dålig lokal anpassning, för lite ger splittring om det saknas gemensamma ramar.</p>
+    <div class="grid2">
+      <div class="panel">
+        <svg class="tree2" id="autoTree" viewBox="0 0 640 250" aria-label="Organisationen med ledning och enheter"></svg>
+        <div class="stats">
+          <div class="stat"><b id="aWait">–</b><span>Väntetid på beslut från ledningen</span></div>
+          <div class="stat"><b id="aFit" class="cS">–</b><span>Lokal anpassning</span></div>
+          <div class="stat"><b id="aCoh" class="cF">–</b><span>Sammanhållning</span></div>
+          <div class="stat"><b id="aVia">–</b><span>Livskraft, svagaste länken</span></div>
+        </div>
+        <p id="aMsg" class="okmsg"></p>
+      </div>
+      <div class="panel">
+        <div class="ctl"><label for="aK">Antal enheter <output id="oaK"></output></label><input type="range" id="aK" min="2" max="8" step="1" value="4"><small>Var och en fattar cirka 100 beslut i veckan</small></div>
+        <div class="ctl"><label for="aC">Beslut som lyfts uppåt <output id="oaC"></output></label><input type="range" id="aC" min="0" max="100" step="5" value="40"><small>Ledningen hinner med cirka 120 beslut i veckan</small></div>
+        <div class="ctl"><label>Gemensamma ramar</label>
+          <div class="seg" id="aF"><button data-f="0.3" aria-pressed="false">Otydliga</button><button data-f="0.6" aria-pressed="true">Delvis</button><button data-f="0.9" aria-pressed="false">Tydliga</button></div>
+          <small>Syfte, mandat, gemensamma regler och vad som är förhandlingsbart</small></div>
+        <div class="row"><button id="aReset">Återställ</button></div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>2.1 Autonomi och kontroll</h2><button class="say" data-say="#t21">▶ Läs upp</button></div>
+      <div id="t21">
+        <p>Diskussionen om centralisering och decentralisering brukar handla om ett reglage: mer makt till toppen eller mer makt till enheterna. VSM ser det annorlunda. Autonomi och kontroll är inte motsatser. Frågan är <b>vilka</b> beslut som behöver helheten och vilka som inte gör det.</p>
+        <p>Enligt Ashbys lag kan ledningen aldrig ha lika mycket varietet som alla enheter tillsammans. Därför måste det mesta lösas lokalt, där kunskapen om kunden, patienten eller maskinen finns. Ledningen ska ingripa bara när helheten står på spel.</p>
+        <p>Principen kan uttryckas så här: enheterna ska ha <b>så mycket självständighet som möjligt, så länge helheten hänger ihop</b>. Det kräver tydliga ramar: vad enheten är till för, vilka resurser den har, vilka regler som gäller för alla och vad som ska rapporteras. Inom ramarna bestämmer enheten själv.</p>
+      </div>
+    </div>
+    <div>
+      <div class="sechead"><h2>2.2 Rekursion: organisationer i organisationer</h2><button class="say" data-say="#t22">▶ Läs upp</button></div>
+      <div id="t22">
+        <p>Varje del av System 1 är själv ett livskraftigt system. En region består av sjukhus, sjukhuset av kliniker, kliniken av vårdlag. Ett tillverkande företag består av fabriker, fabriken av linjer, linjen av skiftlag. Beer kallade nivåerna <b>rekursionsnivåer</b>.</p>
+        <p>På varje nivå behövs samma fem funktioner. Vårdlaget behöver samordna sig, fördela sina resurser, följa vad som händer i omvärlden och veta vad det är till för, precis som regionen, men i liten skala.</p>
+        <p>När man analyserar väljer man ett <b>system i fokus</b> och tittar på nivån ovanför, för att förstå ramarna, och nivån nedanför, för att se vad som ska skapa värdet. Vanliga fel är att en nivå saknas, så att toppen försöker styra flera nivåer ner, eller att en nivå finns på papperet men saknar verkligt mandat.</p>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>2.3 Värdeskapandets struktur</h2><button class="say" data-say="#t23">▶ Läs upp</button></div>
+      <div id="t23">
+        <p>Hur ska verksamheten delas upp i System 1-enheter? Hoverstadt ägnar ett kapitel åt frågan. I VSM-praktiken brukar man pröva några dimensioner:</p>
+        <ul>
+          <li><b>Teknik eller process:</b> vad man gör, till exempel gjuteri, montering, service.</li>
+          <li><b>Kund eller marknad:</b> för vem, till exempel privatkunder, företag, offentlig sektor.</li>
+          <li><b>Geografi:</b> var, till exempel norr, mitt, syd.</li>
+          <li><b>Tid:</b> när, till exempel dagtid, jour, säsong.</li>
+        </ul>
+        <p>Valet avgör vilken variation varje enhet tar hand om och vilken som måste samordnas mellan enheterna. Delar man efter geografi måste specialistkunskap samordnas i sidled. Delar man efter teknik måste kunden samordnas. Ingen uppdelning är gratis.</p>
+        <p>En tumregel: en <b>primär aktivitet</b> skapar värde för någon utanför systemet och skulle i princip kunna stå på egna ben. En <b>stödaktivitet</b>, som ekonomi eller IT, finns för att hjälpa de primära. Stödet hör hemma i System 2 eller 3, inte i System 1.</p>
+      </div>
+    </div>
+    <div>
+      <div class="sechead"><h2>2.4 Strategi finns på varje nivå</h2><button class="say" data-say="#t24">▶ Läs upp</button></div>
+      <div id="t24">
+        <p>Det fraktala perspektivet har en konsekvens som ofta överraskar: <b>strategiskt arbete är ingen organisatorisk nivå</b>. Om varje enhet är ett livskraftigt system behöver varje enhet sitt eget System 4, sin egen förmåga att se förändringar i sin omvärld och anpassa sig, inom sitt mandat.</p>
+        <p>En vårdcentral ser före regionledningen att befolkningen i området förändras. En produktionslinje upptäcker tidigt att en leverantörs kvalitet sviktar. Ett utvecklingsteam ser att användarnas behov håller på att ändras. Om all omvärldsbevakning sker högst upp går den kunskapen förlorad, eller kommer fram för sent.</p>
+        <p>Det betyder inte att enheterna ska göra som de vill. Deras strategiska arbete ska rymmas inom helhetens identitet och ramar, och det ska föras in i helhetens strategi. Pass 6 visar hur.</p>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap">
+    <h2>2.5 Experiment</h2>
+    <p>Gissa först. Kör sedan experimentet, så ställs verktyget högst upp in.</p>
+    <div class="cards" id="exps2"></div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>2.6 Två exempel</h2><button class="say" data-say="#t26">▶ Läs upp</button></div>
+      <div id="t26">
+        <p><b>Grossisten.</b> Ett distributionsföretag har tre lager. Ledningen har centraliserat inköp och prissättning för att få skalfördelar. Lagren kan inte längre möta lokala kunders särskilda önskemål, och säljarna ägnar tid åt att få undantag godkända. Skalfördelen finns, men den betalas med förlorad lokal anpassning. En VSM-analys frågar: vilka beslut behöver helheten, till exempel ramavtal med stora leverantörer, och vilka kan lagren ta själva?</p>
+        <p><b>Förvaltningen.</b> En kommunal förvaltning har fått en ny enhet för digitalisering direkt under förvaltningschefen. Enheten driver projekt i verksamheterna men har inget mandat där. Verksamheterna ser projekten som något som görs med dem, inte av dem. Här är frågan vilken rekursionsnivå förändringsförmågan ska ligga på.</p>
+      </div>
+    </div>
+    <div>
+      <div class="sechead"><h2>2.7 Kritisera bilden</h2><button class="say" data-say="#t27">▶ Läs upp</button></div>
+      <div id="t27">
+        <ul>
+          <li><b>Autonomi kan bli suboptimering.</b> Enheter som optimerar sitt eget resultat kan skada helheten. VSM:s svar är System 2 och 3, men de måste fungera.</li>
+          <li><b>Offentlig sektor har yttre gränser.</b> Lagar, politiska beslut och likabehandling begränsar hur mycket som kan avgöras lokalt.</li>
+          <li><b>Matriser är röriga.</b> I en matrisorganisation tillhör en medarbetare flera system samtidigt. VSM kan beskriva det, men bilden blir sällan ren.</li>
+          <li><b>Verktyget är förenklat.</b> I verkligheten är beslut olika stora, och vissa måste lyftas oavsett belastning.</li>
+        </ul>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap">
+    <h2>Din egen organisation</h2>
+    <div class="task">
+      <p>Skriv högst två sidor om systemet i fokus:</p>
+      <ol>
+        <li>Rita minst tre rekursionsnivåer: nivån ovanför, systemet i fokus och dess System 1-enheter. Saknas någon nivå i praktiken?</li>
+        <li>Vilka är de primära aktiviteterna, och vilka är stöd? Efter vilken dimension är verksamheten uppdelad, och vad måste därför samordnas i sidled?</li>
+        <li>Ge tre exempel på beslut som lyfts uppåt i onödan, och ett som borde lyftas men inte gör det.</li>
+        <li>Har enheterna en egen förmåga att se förändringar i sin omvärld? Hur förs den kunskapen vidare?</li>
+      </ol>
+      <p class="note">Läs i boken: kapitel 4–5.</p>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap">
+    <h2>Självtest</h2>
+    <div class="grid2e" id="quiz2"></div>
+    <div class="done"><button class="pri" id="done2">Markera modulen som klar</button><span class="note" id="score2"></span></div>
+  </div></div>
+</section>
+
+<!-- ================= MODUL 3 ================= -->
+<section class="view" id="v-modul-3">
+  <div class="band"><div class="wrap">
+    <h1>Modul 3: Samordning</h1>
+    <p class="lead">Två enheter delar en resurs, till exempel operationssalar, en testmiljö eller en lastkaj, med kapacitet 100 i veckan. Vecka 6 får enhet A en brådskande order och bokar mer. Båda enheterna anpassar sig efter hur fullt det verkar vara. Se vad som händer när informationen är försenad, och vad lite samordning gör.</p>
+    <div class="grid2">
+      <div class="panel">
+        <div class="fig"><svg id="oscChart" aria-label="Total belastning på den delade resursen över 52 veckor"></svg></div>
+        <div class="row note" style="gap:6px 16px"><span><b class="cF">━</b> Total belastning</span><span><b class="cS">━</b> Enhet A</span><span><b class="cU">━</b> Enhet B</span><span>– – kapacitet</span></div>
+      </div>
+      <div class="panel">
+        <div class="ctl"><label for="oD">Fördröjning i informationen <output id="ooD"></output></label><input type="range" id="oD" min="0" max="3" step="1" value="2"><small>Hur gammal bilden av läget är när enheterna planerar</small></div>
+        <div class="ctl"><label for="oG">Hur kraftigt enheterna reagerar <output id="ooG"></output></label><input type="range" id="oG" min="0.2" max="1" step="0.1" value="0.6"><small>Andel av upplevt under- eller överskott som rättas på en vecka</small></div>
+        <div class="ctl"><label>System 2</label>
+          <div class="seg" id="oS"><button data-s="0" aria-pressed="true">Ingen samordning</button><button data-s="1" aria-pressed="false">Gemensam tavla</button><button data-s="2" aria-pressed="false">Gemensamma spelregler</button></div>
+          <small>Tavla: alla ser läget direkt. Spelregler: tavla, fördelningsregel och planering tillsammans</small></div>
+        <div class="row"><button id="oReset">Återställ</button></div>
+        <div class="stats">
+          <div class="stat"><b id="oOver" class="cU">–</b><span>Veckor med kö</span></div>
+          <div class="stat"><b id="oIdle">–</b><span>Veckor med outnyttjad kapacitet</span></div>
+          <div class="stat"><b id="oPeak">–</b><span>Högsta belastning</span></div>
+        </div>
+        <p id="oMsg" class="okmsg"></p>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>3.1 Svängningar mellan självständiga delar</h2><button class="say" data-say="#t31">▶ Läs upp</button></div>
+      <div id="t31">
+        <p>När flera självständiga enheter delar något, resurser, kunder, gränssnitt eller personal, påverkar de varandra. Var och en reagerar förnuftigt på det den ser. Men om bilden är försenad, eller om alla reagerar på samma signal samtidigt, blir resultatet <b>svängningar</b>: överbelastning, sedan tomgång, sedan överbelastning igen.</p>
+        <p>Mönstret är välkänt från System Dynamics: en balanserande återkoppling med fördröjning svänger. Det syns i lager som växlar mellan brist och överskott, i vårdavdelningar som växlar mellan överbeläggning och tomma platser, och i projekt som alla vill ha samma experter samma vecka.</p>
+        <p>Ingen gör fel. Problemet uppstår mellan enheterna, och därför kan ingen enhet lösa det ensam.</p>
+      </div>
+    </div>
+    <div>
+      <div class="sechead"><h2>3.2 System 2 dämpar, det styr inte</h2><button class="say" data-say="#t32">▶ Läs upp</button></div>
+      <div id="t32">
+        <p>System 2 är de mekanismer som dämpar svängningar och konflikter mellan System 1-enheterna. Det är sällan en avdelning. Exempel:</p>
+        <ul>
+          <li>scheman, bokningssystem och kapacitetstavlor</li>
+          <li>gemensamma standarder, begrepp och dataformat</li>
+          <li>rutiner för överlämning mellan enheter</li>
+          <li>planeringsmöten där enheterna jämkar sina planer</li>
+          <li>gemensamma IT-system och masterdata</li>
+        </ul>
+        <p>Det viktiga är att System 2 <b>tjänar enheterna</b>. Det hjälper dem att samsas utan att någon behöver bestämma över dem. Om samordningen används för att styra och kontrollera blir den System 3 i förklädnad, och enheterna börjar kringgå den.</p>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>3.3 Den osynliga infrastrukturen</h2><button class="say" data-say="#t33">▶ Läs upp</button></div>
+      <div id="t33">
+        <p>Fungerande samordning syns inte. Den ser ut som byråkrati: blanketter, möten, kodverk och regler. Därför är den ofta det första som stryks i en besparing eller en omorganisation. Effekten kommer med fördröjning, som kaos i gränssnitten, dubbelarbete och konflikter som chefer får lösa en i taget.</p>
+        <p>En nyttig fråga i en diagnos är därför: <b>vad är det som gör att det här fungerar i dag?</b> Ofta är svaret en rutin eller en person som ingen har tänkt på som samordning, till exempel en planerare som håller ihop tre avdelningars scheman i ett eget kalkylark.</p>
+      </div>
+    </div>
+    <div>
+      <div class="sechead"><h2>3.4 IT-stöd som samordning</h2><button class="say" data-say="#t34">▶ Läs upp</button></div>
+      <div id="t34">
+        <p>Mycket av en modern organisations System 2 sitter i IT-systemen: affärssystem, bokningssystem, journalsystem, integrationer och gemensamma register. Det gör IT-projekt till organisationsförändringar, även när de inte är tänkta så.</p>
+        <p>Ett nytt system kan ersätta samordning som tidigare skedde i samtal, och samtidigt ta bort informell flexibilitet. En integration kan korta fördröjningen i informationen, som i verktyget ovan. En kravanalys som bara frågar vad varje enhet behöver missar ofta det som behövs <b>mellan</b> enheterna. VSM ger ett språk för att ställa den frågan.</p>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap">
+    <h2>3.5 Experiment</h2>
+    <p>Gissa först. Kör sedan experimentet, så ställs verktyget högst upp in.</p>
+    <div class="cards" id="exps3"></div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>3.6 Varför inte bara en chef?</h2><button class="say" data-say="#t36">▶ Läs upp</button></div>
+      <div id="t36">
+        <p>Ett vanligt svar på konflikter mellan enheter är att låta en chef bestämma. Det fungerar ibland, men det har två problem. Chefen får ta emot all varietet från konflikterna, vilket snart blir för mycket. Och enheterna slutar lösa saker själva, eftersom det alltid finns någon att eskalera till.</p>
+        <p>System 2 löser i stället det mesta innan det blir en konflikt. Bara det som inte går att lösa med spelreglerna går vidare till System 3. I en väl fungerande organisation är det ovanligt.</p>
+      </div>
+    </div>
+    <div>
+      <div class="sechead"><h2>3.7 Kritisera bilden</h2><button class="say" data-say="#t37">▶ Läs upp</button></div>
+      <div id="t37">
+        <ul>
+          <li><b>Regler kan bli stelhet.</b> För detaljerade spelregler gör att enheterna inte kan hantera det oväntade. Dämpning ska ta bort svängningar, inte all variation.</li>
+          <li><b>Transparens räcker inte alltid.</b> I verktyget hjälper en gemensam tavla, men om enheterna reagerar mycket kraftigt kan de fortfarande överreagera.</li>
+          <li><b>Makt döljer sig i samordning.</b> Den som äger bokningssystemet eller kodverket har inflytande. Det är bra att vara medveten om vem som sätter spelreglerna.</li>
+        </ul>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap">
+    <h2>Din egen organisation</h2>
+    <div class="task">
+      <p>Skriv högst två sidor:</p>
+      <ol>
+        <li>Vilka resurser, kunder eller gränssnitt delar System 1-enheterna?</li>
+        <li>Var syns svängningar eller återkommande konflikter? Hur lång är fördröjningen i informationen?</li>
+        <li>Lista de System 2-mekanismer som finns i dag, även de informella. Vem äger dem, och tjänar de enheterna eller styr de dem?</li>
+        <li>Vilken samordning skulle försvinna om en viss person slutade eller ett visst system byttes ut?</li>
+      </ol>
+      <p class="note">Läs i boken: kapitel 6.</p>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap">
+    <h2>Självtest</h2>
+    <div class="grid2e" id="quiz3"></div>
+    <div class="done"><button class="pri" id="done3">Markera modulen som klar</button><span class="note" id="score3"></span></div>
+  </div></div>
+</section>
+
+<!-- ================= MODUL 4 ================= -->
+<section class="view" id="v-modul-4">
+  <div class="band"><div class="wrap">
+    <h1>Modul 4: Sammanhållning och förtroende</h1>
+    <p class="lead">Ledningen vill veta hur det går i verksamheten. Den kan kräva fler löpande rapporter, eller gå ut och granska direkt med stickprov, besök och samtal. Verktyget visar vad olika val kostar i tid och vad de ger i verklig kunskap och förtroende.</p>
+    <div class="grid2">
+      <div class="panel">
+        <div class="bars" id="monBars" style="margin-top:6px"></div>
+        <p id="mMsg" class="okmsg" style="margin-top:12px"></p>
+      </div>
+      <div class="panel">
+        <div class="ctl"><label for="mR">Löpande rapportering <output id="omR"></output></label><input type="range" id="mR" min="0" max="100" step="5" value="70"><small>Antal mått och rapporter som enheterna ska lämna. 100 = allt rapporteras varje vecka</small></div>
+        <div class="ctl"><label for="mA">Direkt granskning, System 3* <output id="omA"></output></label><input type="range" id="mA" min="0" max="100" step="5" value="10"><small>Sporadiska stickprov, besök och samtal i verksamheten</small></div>
+        <div class="ctl"><label>Hur används uppgifterna?</label>
+          <div class="seg" id="mU"><button data-u="0" aria-pressed="false">För lärande</button><button data-u="1" aria-pressed="true">För kontroll och sanktion</button></div>
+          <small>Leder avvikelser till gemensam problemlösning, eller till att någon får skulden?</small></div>
+        <div class="row"><button id="mReset">Återställ</button></div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>4.1 System 3: helheten här och nu</h2><button class="say" data-say="#t41">▶ Läs upp</button></div>
+      <div id="t41">
+        <p>System 3 ser till att System 1-enheterna tillsammans blir mer än summan av delarna. Det fördelar resurser, sätter gemensamma krav, följer upp och tar vara på synergier: att enheterna kan dela kunder, kompetens eller utrustning.</p>
+        <p>Kärnan är det Beer kallade <b>resursförhandlingen</b>. Enheten får resurser och åtar sig i gengäld att leverera något. Förhandlingen är verklig: enheten har kunskap om vad som är möjligt, och ledningen har kunskap om helheten. Båda behövs för en rimlig överenskommelse.</p>
+        <p>När överenskommelsen är gjord ska enheten få arbeta inom den. Uppföljningen gäller om åtagandet hålls, inte hur enheten gör i detalj.</p>
+      </div>
+    </div>
+    <div>
+      <div class="sechead"><h2>4.2 Tre kanaler nedåt</h2><button class="say" data-say="#t42">▶ Läs upp</button></div>
+      <div id="t42">
+        <p>System 3 kan påverka System 1 på tre sätt, och de bör användas i rätt proportion:</p>
+        <ul>
+          <li><b>Kommando:</b> direkta krav som gäller alla, till exempel lagar, säkerhetsregler och beslut som inte är förhandlingsbara. Ska användas sparsamt, annars försvinner autonomin.</li>
+          <li><b>Resursförhandlingen:</b> resurser mot åtaganden. Huvudkanalen.</li>
+          <li><b>Granskning, System 3*:</b> sporadisk, direkt kontakt med verksamheten för att se hur det faktiskt är.</li>
+        </ul>
+        <p>Dessutom finns System 2 från förra passet. En ledning som bara använder kommandokanalen får en organisation som väntar på order. En som bara förlitar sig på rapporter får veta det enheterna väljer att berätta.</p>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>4.3 Granskning för förtroende</h2><button class="say" data-say="#t43">▶ Läs upp</button></div>
+      <div id="t43">
+        <p>Rapporter passerar genom många händer och filtreras på vägen. Den som rapporterar väljer vad som syns. System 3* är ett sätt att få en <b>direkt bild</b>, förbi filtren: att gå och se, göra stickprov, läsa ärenden, prata med kunder eller göra revisioner av kvalitet och säkerhet.</p>
+        <p>Det kan låta som kontroll, men Hoverstadts rubrik på kapitlet talar om granskning <b>för förtroende</b>. Logiken är att om ledningen då och då kan se själv behöver den inte kräva rapporter om allt. Det ger enheterna mer frihet. Förutsättningen är att granskningen är öppen, sporadisk och används för att lära, inte för att leta syndabockar.</p>
+        <p>System 3* handlar också om <b>integritet</b>: att organisationen gör det den säger att den gör, till exempel att säkerhetsrutinerna följs även när det är bråttom.</p>
+      </div>
+    </div>
+    <div>
+      <div class="sechead"><h2>4.4 När mått blir mål</h2><button class="say" data-say="#t44">▶ Läs upp</button></div>
+      <div id="t44">
+        <p>Ekonomen Charles Goodhart gav namn åt ett välkänt mönster: när ett mått blir ett mål slutar det att vara ett bra mått. Om enheter belönas eller straffas efter ett nyckeltal kommer de att förbättra nyckeltalet, med eller utan att verksamheten blir bättre.</p>
+        <p>Exempel finns överallt: väntetider som kortas genom att patienter registreras senare, ärenden som stängs och öppnas igen, leveranser som räknas som i tid för att datumet ändrades. Ju fler och hårdare mått, desto större risk.</p>
+        <p>VSM ger två motmedel: färre löpande mått som enheterna själva förstår nyttan av, och en direkt kanal, System 3*, som kan upptäcka när måtten och verkligheten glider isär.</p>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap">
+    <h2>4.5 Experiment</h2>
+    <p>Gissa först. Kör sedan experimentet, så ställs verktyget högst upp in.</p>
+    <div class="cards" id="exps4"></div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>4.6 Separata processer, samma fråga</h2><button class="say" data-say="#t46">▶ Läs upp</button></div>
+      <div id="t46">
+        <p>I många organisationer hanteras budget, verksamhetsplan, kvalitetsledning, internkontroll, riskhantering och uppföljning i separata processer, med egna mallar, egna årshjul och egna specialister. Enheterna får rapportera samma sak flera gånger i olika format.</p>
+        <p>Ur ett VSM-perspektiv är det i grunden samma funktion: System 3 och 3* som håller ihop helheten här och nu. När den delas upp i parallella spår ökar rapporteringsbördan, och ingen ser helheten. Ett första steg i en diagnos kan vara att rita upp alla dessa processer och fråga vilken information enheterna faktiskt behöver lämna, och till vem.</p>
+      </div>
+    </div>
+    <div>
+      <div class="sechead"><h2>4.7 Kritisera bilden</h2><button class="say" data-say="#t47">▶ Läs upp</button></div>
+      <div id="t47">
+        <ul>
+          <li><b>Granskning kan upplevas som misstro</b>, oavsett avsikt. Hur den införs och kommuniceras avgör mycket.</li>
+          <li><b>Externa krav.</b> Lagstiftning och tillsyn kräver ofta viss rapportering, oavsett vad organisationen själv tycker. Den rapporteringen kan dock användas klokare.</li>
+          <li><b>Verktyget är en karikatur.</b> Sambanden mellan rapportering, kunskap och förtroende är verkliga, men siffrorna är påhittade.</li>
+        </ul>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap">
+    <h2>Din egen organisation</h2>
+    <div class="task">
+      <p>Skriv högst två sidor:</p>
+      <ol>
+        <li>Hur går resursförhandlingen till? Är den en verklig förhandling eller en fördelning uppifrån?</li>
+        <li>Lista de processer där enheterna rapporterar uppåt: budget, verksamhetsplan, kvalitet, risk, internkontroll med flera. Hur mycket överlappar de?</li>
+        <li>Vilka former av direkt granskning finns? Används de för lärande eller för kontroll?</li>
+        <li>Finns det mått som har blivit mål? Vad har de lett till?</li>
+      </ol>
+      <p class="note">Läs i boken: kapitel 7–8.</p>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap">
+    <h2>Självtest</h2>
+    <div class="grid2e" id="quiz4"></div>
+    <div class="done"><button class="pri" id="done4">Markera modulen som klar</button><span class="note" id="score4"></span></div>
+  </div></div>
+</section>
+
+<!-- ================= MODUL 5 ================= -->
+<section class="view" id="v-modul-5">
+  <div class="band"><div class="wrap">
+    <h1>Modul 5: Prestation och livskraft</h1>
+    <p class="lead">En enhet mäter ett nyckeltal varje vecka, till exempel andel leveranser i tid. Värdet varierar alltid lite av slumpen. Vecka 30 händer något verkligt: nivån sjunker. Ett larm ska gå till ledningen när något är fel på riktigt, men inte för vanligt brus. Ställ in larmregeln och se hur många falsklarm du får och hur sent det verkliga problemet upptäcks.</p>
+    <div class="grid2">
+      <div class="panel">
+        <div class="fig"><svg id="algChart" aria-label="Nyckeltal per vecka med larmgränser och larm"></svg></div>
+        <div class="row note" style="gap:6px 16px"><span><b class="cF">━</b> Nyckeltal</span><span>– – larmgränser</span><span><b class="cU">●</b> Larm</span><span>Grå zon: verkligt problem från vecka 30</span></div>
+      </div>
+      <div class="panel">
+        <div class="ctl"><label for="lK">Larmgräns <output id="olK"></output></label><input type="range" id="lK" min="0.5" max="3" step="0.25" value="1"><small>Hur långt från normalnivån, i standardavvikelser, ett värde måste vara</small></div>
+        <div class="ctl"><label for="lN">Väntetid <output id="olN"></output></label><input type="range" id="lN" min="1" max="6" step="1" value="1"><small>Hur många veckor i rad värdet måste ligga utanför innan larmet går</small></div>
+        <div class="ctl"><label for="lS">Storlek på det verkliga problemet <output id="olS"></output></label><input type="range" id="lS" min="0" max="4" step="0.5" value="2"><small>Hur mycket nivån sjunker från vecka 30, i standardavvikelser</small></div>
+        <div class="row"><button id="lReset">Återställ</button><button id="lNew">Ny slumpserie</button></div>
+        <div class="stats">
+          <div class="stat"><b id="lFalse" class="cU">–</b><span>Falsklarm före vecka 30</span></div>
+          <div class="stat"><b id="lDelay">–</b><span>Veckor tills problemet larmas</span></div>
+        </div>
+        <p id="lMsg" class="okmsg"></p>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>5.1 Prestation är inte livskraft</h2><button class="say" data-say="#t51">▶ Läs upp</button></div>
+      <div id="t51">
+        <p>De flesta uppföljningssystem mäter det som redan har hänt: intäkter, kostnader, volymer, väntetider. Det är nödvändigt, men det säger lite om organisationen klarar sig framåt. En verksamhet kan visa rekordresultat samtidigt som den tappar kompetens, kundernas förtroende eller sin plats i en förändrad omvärld.</p>
+        <p>Hoverstadt skiljer därför mellan prestation och livskraft. Prestation gäller hur väl System 1 gör sitt jobb. Livskraft gäller hela systemets förmåga att fortsätta finnas: om samordningen håller, om resurserna räcker, om organisationen ser vad som är på väg och om den vet vad den är till för.</p>
+        <p>Ett bra mätsystem innehåller därför också mått på förmåga och framtid, och det mäter på varje rekursionsnivå det som den nivån kan påverka.</p>
+      </div>
+    </div>
+    <div>
+      <div class="sechead"><h2>5.2 Beers tre nivåer</h2><button class="say" data-say="#t52">▶ Läs upp</button></div>
+      <div id="t52">
+        <p>Beer föreslog att varje prestationsmått ska ses i tre nivåer:</p>
+        <ul>
+          <li><b>Aktualitet:</b> det vi faktiskt presterar i dag.</li>
+          <li><b>Kapabilitet:</b> det vi skulle kunna prestera i dag, med de resurser och rutiner vi har, om vi gjorde det vi redan vet hur man gör.</li>
+          <li><b>Potential:</b> det vi skulle kunna prestera om vi utvecklade resurserna och tog bort kända hinder.</li>
+        </ul>
+        <p>Ur dem får man tre kvoter. <b>Produktivitet</b> är aktualitet delat med kapabilitet: hur väl vi använder det vi har. <b>Latens</b> är kapabilitet delat med potential: hur mycket som är inlåst. <b>Prestation</b> är produkten av de två. Räkna själv i tabellen nedan.</p>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2">
+    <div class="panel">
+      <h3>Räkna Beers index</h3>
+      <div class="ctl"><label for="iP">Potential <output id="oiP"></output></label><input type="range" id="iP" min="50" max="200" step="5" value="150"><small>Möjligt med utvecklade resurser, till exempel ärenden per vecka</small></div>
+      <div class="ctl"><label for="iC">Kapabilitet <output id="oiC"></output></label><input type="range" id="iC" min="20" max="200" step="5" value="120"><small>Möjligt i dag med befintliga resurser</small></div>
+      <div class="ctl"><label for="iA">Aktualitet <output id="oiA"></output></label><input type="range" id="iA" min="10" max="200" step="5" value="90"><small>Faktiskt utfall</small></div>
+    </div>
+    <div class="panel">
+      <div class="bars" id="idxBars"></div>
+      <p id="iMsg" class="okmsg" style="margin-top:10px"></p>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>5.3 Algedoniska signaler</h2><button class="say" data-say="#t53">▶ Läs upp</button></div>
+      <div id="t53">
+        <p>Beer lånade ordet <b>algedonisk</b> från grekiskans ord för smärta och njutning. En algedonisk signal är ett larm som går direkt till högsta nivån när något avviker kraftigt, förbi de vanliga rapportvägarna. I kroppen motsvaras det av smärta: man drar bort handen från plattan innan hjärnan har analyserat läget.</p>
+        <p>I en organisation kan det vara en avvikelserapport som går direkt till ledningen, en visselblåsarfunktion, eller en regel om att vissa händelser alltid ska rapporteras samma dag. Signalen ska vara sällsynt. Om ledningen får larm varje vecka slutar den lyssna.</p>
+        <p>Därför behövs ett filter: en gräns för hur stor avvikelsen ska vara och hur länge den ska pågå innan larmet går. Enheten får först en chans att lösa problemet själv. Det är precis den avvägningen du ställer in i verktyget.</p>
+      </div>
+    </div>
+    <div>
+      <div class="sechead"><h2>5.4 Brus och signal</h2><button class="say" data-say="#t54">▶ Läs upp</button></div>
+      <div id="t54">
+        <p>Allt som mäts varierar. Om ledningen reagerar på varje uppgång och nedgång, med extra möten, åtgärdsplaner och förklaringskrav, reagerar den på brus. Resultatet blir ofta fler svängningar, eftersom åtgärderna själva stör systemet. Det är samma mekanism som i pass 3.</p>
+        <p>Statistisk processtyrning, från Walter Shewhart och W. Edwards Deming, skiljer på <b>vanlig variation</b>, som hör till systemet, och <b>särskild variation</b>, som har en specifik orsak. Den första hanteras genom att förbättra systemet, den andra genom att hitta orsaken. Beers larmfilter bygger på samma tanke.</p>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap">
+    <h2>5.5 Experiment</h2>
+    <p>Gissa först. Kör sedan experimentet, så ställs verktyget högst upp in.</p>
+    <div class="cards" id="exps5"></div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>5.6 Mät på rätt nivå</h2><button class="say" data-say="#t56">▶ Läs upp</button></div>
+      <div id="t56">
+        <p>I ett fraktalt mätsystem följer varje nivå upp det den själv kan påverka, och för vidare bara det nivån ovanför behöver. Ett vårdlag följer sina dagliga flöden. Kliniken följer kapacitet och kvalitet över veckor. Regionen följer om klinikerna tillsammans klarar uppdraget, och om något är på väg att gå sönder.</p>
+        <p>Det minskar mängden rapporter uppåt, eftersom varje nivå filtrerar. Larmkanalen ser till att det allvarliga ändå kommer fram snabbt.</p>
+      </div>
+    </div>
+    <div>
+      <div class="sechead"><h2>5.7 Kritisera bilden</h2><button class="say" data-say="#t57">▶ Läs upp</button></div>
+      <div id="t57">
+        <ul>
+          <li><b>Potential är svår att uppskatta.</b> Den som sätter den kan göra det högt för att visa ambition eller lågt för att se bra ut.</li>
+          <li><b>Alla risker syns inte i ett mått.</b> De farligaste förändringarna kan ligga utanför det man följer. Det är System 4:s område, i nästa pass.</li>
+          <li><b>Larm kan tystas.</b> En algedonisk kanal fungerar bara om det är säkert att använda den. I en kultur där budbäraren straffas fungerar den inte.</li>
+        </ul>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap">
+    <h2>Din egen organisation</h2>
+    <div class="task">
+      <p>Skriv högst två sidor:</p>
+      <ol>
+        <li>Vilka mått följs på systemet i fokus? Hur många handlar om det som har hänt, och hur många om förmåga och framtid?</li>
+        <li>Välj ett viktigt mått och uppskatta aktualitet, kapabilitet och potential. Vad säger produktivitet och latens?</li>
+        <li>Hur reagerar ledningen på variation? Finns det exempel på att man har reagerat på brus?</li>
+        <li>Finns det en algedonisk kanal? Hur snabbt når ett allvarligt problem den som kan agera, och är det säkert att larma?</li>
+      </ol>
+      <p class="note">Läs i boken: kapitel 9.</p>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap">
+    <h2>Självtest</h2>
+    <div class="grid2e" id="quiz5"></div>
+    <div class="done"><button class="pri" id="done5">Markera modulen som klar</button><span class="note" id="score5"></span></div>
+  </div></div>
+</section>
+
+<!-- ================= MODUL 6 ================= -->
+<section class="view" id="v-modul-6">
+  <div class="band"><div class="wrap">
+    <h1>Modul 6: Omvärld och framtid</h1>
+    <p class="lead">Ledningens tid och uppmärksamhet räcker inte till allt. Det som läggs på att driva verksamheten här och nu, System 3, kan inte läggas på att förstå omvärlden och förnya sig, System 4. Verktyget följer en organisation i tio år. Välj fördelningen, hur snabbt omvärlden förändras och hur väl insikterna om framtiden kopplas till besluten om resurser i dag.</p>
+    <div class="grid2">
+      <div class="panel">
+        <div class="fig"><svg id="balChart" aria-label="Effektivitet, passform och resultat över tio år"></svg></div>
+        <div class="row note" style="gap:6px 16px"><span><b class="cF">━</b> Effektivitet, System 3</span><span><b class="cU">━</b> Passform mot omvärlden, System 4</span><span><b>━</b> Resultat</span></div>
+      </div>
+      <div class="panel">
+        <div class="ctl"><label for="bS">Uppmärksamhet på omvärld och framtid <output id="obS"></output></label><input type="range" id="bS" min="0" max="60" step="5" value="10"><small>Resten går till att driva och effektivisera verksamheten i dag</small></div>
+        <div class="ctl"><label>Omvärldens förändringstakt</label>
+          <div class="seg" id="bR"><button data-r="0.01" aria-pressed="false">Låg</button><button data-r="0.025" aria-pressed="true">Medel</button><button data-r="0.05" aria-pressed="false">Hög</button></div></div>
+        <div class="ctl"><label>Dialogen mellan System 3 och 4</label>
+          <div class="seg" id="bQ"><button data-q="0.2" aria-pressed="false">Saknas</button><button data-q="0.6" aria-pressed="true">Ibland</button><button data-q="1" aria-pressed="false">Löpande</button></div>
+          <small>Påverkar insikterna om framtiden hur resurserna fördelas i dag?</small></div>
+        <div class="row"><button id="bReset">Återställ</button></div>
+        <div class="stats">
+          <div class="stat"><b id="bEnd">–</b><span>Resultat år 10</span></div>
+          <div class="stat"><b id="bSum">–</b><span>Genomsnitt över tio år</span></div>
+        </div>
+        <p id="bMsg" class="okmsg"></p>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>6.1 System 4: utåt och framåt</h2><button class="say" data-say="#t61">▶ Läs upp</button></div>
+      <div id="t61">
+        <p>System 4 är organisationens förmåga att förstå sin omvärld och sin framtid. Hoverstadt kallar kapitlet <i>Intelligence</i>, i betydelsen underrättelse: att samla in, tolka och använda kunskap om det som händer utanför. Det gäller kunder, teknik, regelverk, konkurrenter, demografi och politik.</p>
+        <p>System 4 behöver två modeller. En av <b>omvärlden</b>: vad förändras, och vad betyder det för oss? Och en av <b>organisationen själv</b>: vad kan vi, vad har vi, vad klarar vi att ändra? Den andra modellen får System 4 från System 3. Utan den blir omvärldsanalysen fri fantasi.</p>
+        <p>Organisationen och omvärlden påverkar varandra hela tiden. VSM-litteraturen kallar det <b>strukturell koppling</b>. En organisation som förändrar sina kunders vanor förändrar också sina egna villkor.</p>
+      </div>
+    </div>
+    <div>
+      <div class="sechead"><h2>6.2 Strategisk risk</h2><button class="say" data-say="#t62">▶ Läs upp</button></div>
+      <div id="t62">
+        <p>Traditionell riskhantering listar händelser, bedömer sannolikhet och konsekvens och sätter in åtgärder. Det fungerar för kända risker i verksamheten. Det fungerar sämre för de största hoten mot livskraften, som ofta är förändringar i omvärlden som gör organisationens sätt att skapa värde mindre relevant.</p>
+        <p>Hoverstadt behandlar strategisk risk som en del av System 4, inte som en egen process. Frågan är: vilka förändringar skulle kunna göra oss överflödiga, och hur tidigt skulle vi märka dem? Ett tecken på strategisk risk är att organisationen blir allt bättre på något som allt färre behöver.</p>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>6.3 Strategi som samtal mellan 3 och 4</h2><button class="say" data-say="#t63">▶ Läs upp</button></div>
+      <div id="t63">
+        <p>I VSM är strategi inte ett dokument som tas fram vart tredje år. Det är ett <b>pågående samtal</b> mellan System 3, som vet vad organisationen klarar i dag, och System 4, som vet vad som kommer. System 5 håller samtalet i balans.</p>
+        <p>När samtalet saknas uppstår två välkända problem. Om System 3 dominerar blir organisationen allt effektivare på det den redan gör, tills omvärlden har gått vidare. Om System 4 arbetar isolerat, till exempel i en strategiavdelning, blir det planer och visioner som aldrig får resurser i budgeten.</p>
+        <p>Det är också här Hoverstadts kritik mot uppdelade ledningsprocesser blir tydligast. Strategi, risk, innovation och förändringsledning är olika ingångar till samma fråga: hur anpassar vi oss? Om de hanteras av olika specialister i olika processer kan organisationen inte agera samlat.</p>
+      </div>
+    </div>
+    <div>
+      <div class="sechead"><h2>6.4 Innovation och det nya</h2><button class="say" data-say="#t64">▶ Läs upp</button></div>
+      <div id="t64">
+        <p>Innovation betyder i VSM-termer ofta att ett nytt System 1 ska födas, eller att ett befintligt ska förändras i grunden. Det nya är svagt i början och mäts lätt med samma mått som det etablerade, där det förlorar.</p>
+        <p>System 4 kan behöva skydda det nya tills det klarar sig: egen budget, andra mått, eget mandat. Samtidigt måste det nya så småningom kopplas till helhetens System 2 och 3, annars förblir det ett sidoprojekt. Samma mönster beskrivs i strategikursens pass 5 om innovatörens dilemma.</p>
+        <p>Och fraktalt: varje enhet behöver sin egen förmåga att förnya sig, inom sitt område. Toppen kan inte vara organisationens enda källa till nya idéer.</p>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap">
+    <h2>6.5 Experiment</h2>
+    <p>Gissa först. Kör sedan experimentet, så ställs verktyget högst upp in.</p>
+    <div class="cards" id="exps6"></div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>6.6 Hur ett System 4 kan se ut</h2><button class="say" data-say="#t66">▶ Läs upp</button></div>
+      <div id="t66">
+        <ul>
+          <li>regelbundna samtal med kunder, brukare och partner om vad som förändras</li>
+          <li>omvärldsanalys som görs av dem som ska använda den, inte bara åt dem</li>
+          <li>scenarier som används för att pröva beslut, inte arkiveras</li>
+          <li>försök och piloter med tydlig väg till ordinarie verksamhet</li>
+          <li>en återkommande punkt i ledningsgruppen där framtidsfrågor kopplas till resursbeslut</li>
+        </ul>
+        <p>Det viktiga är kopplingen, inte aktiviteterna. Ett System 4 som producerar rapporter som ingen använder är inget System 4.</p>
+      </div>
+    </div>
+    <div>
+      <div class="sechead"><h2>6.7 Kritisera bilden</h2><button class="say" data-say="#t67">▶ Läs upp</button></div>
+      <div id="t67">
+        <ul>
+          <li><b>Framtiden är inte känd.</b> System 4 kan inte förutse, bara förbereda. Verktyget antar att uppmärksamhet ger passform, vilket är optimistiskt.</li>
+          <li><b>Kortsiktiga krav vinner ofta.</b> Ägare, väljare och budgetår belönar här och nu. Balansen kräver uthållighet från System 5.</li>
+          <li><b>Det bästa beror på läget.</b> I en stabil omvärld är mer System 3 rimligt. Verktyget visar hur optimum flyttar sig med förändringstakten.</li>
+        </ul>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap">
+    <h2>Din egen organisation</h2>
+    <div class="task">
+      <p>Skriv högst två sidor:</p>
+      <ol>
+        <li>Vilka förändringar i omvärlden kan göra systemet i fokus mindre relevant inom fem år? Hur tidigt skulle ni märka dem?</li>
+        <li>Var sker omvärldsbevakning och strategiarbete i dag? På vilka rekursionsnivåer?</li>
+        <li>Hur kopplas insikter om framtiden till beslut om resurser? Ge ett exempel där det fungerade och ett där det inte gjorde det.</li>
+        <li>Hanteras strategi, risk, innovation och förändring i separata processer? Vad skulle hända om de fördes ihop?</li>
+      </ol>
+      <p class="note">Läs i boken: kapitel 10–13.</p>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap">
+    <h2>Självtest</h2>
+    <div class="grid2e" id="quiz6"></div>
+    <div class="done"><button class="pri" id="done6">Markera modulen som klar</button><span class="note" id="score6"></span></div>
+  </div></div>
+</section>
+
+<!-- ================= MODUL 7 ================= -->
+<section class="view" id="v-modul-7">
+  <div class="band"><div class="wrap">
+    <h1>Modul 7: Identitet, styrning och förändring</h1>
+    <p class="lead">Organisationer som inte fungerar visar symtom. VSM hjälper dig att koppla symtomen till de funktioner som är svaga eller saknas. Kryssa i de symtom du känner igen från en organisation, så färgas modellen efter var problemen troligen sitter.</p>
+    <div class="grid2">
+      <div class="panel">
+        <svg class="vsm" id="vsmDiag" viewBox="0 0 660 580" role="img" aria-label="VSM-diagram färgat efter diagnos"></svg>
+        <p class="note" style="margin:6px 0 0">Ju mörkare orange, desto fler symtom pekar på funktionen.</p>
+      </div>
+      <div class="panel">
+        <div class="chk" id="symList"></div>
+        <div class="row" style="margin-top:8px"><button id="symClear">Rensa</button></div>
+        <p id="symMsg" class="okmsg" style="margin-top:10px"></p>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>7.1 System 5: identitet och syfte</h2><button class="say" data-say="#t71">▶ Läs upp</button></div>
+      <div id="t71">
+        <p>System 5 svarar på frågan vilka vi är. Det formulerar syfte, värderingar och de principer som avgör vad organisationen gör och inte gör. Det är ingen slogan: identiteten syns i de val organisationen gör när det kostar något.</p>
+        <p>System 5 har också en mer praktisk uppgift: att <b>hålla balansen mellan System 3 och 4</b>. När driften och framtiden drar åt olika håll är det System 5 som avgör, utifrån identiteten. En organisation vars identitet är tydlig kan låta enheterna ha stor frihet, eftersom alla vet vad som gäller. En med oklar identitet behöver fler regler.</p>
+        <p>Beer myntade uttrycket <b>ett systems syfte är det det gör</b>. Den verkliga identiteten är den som syns i handling, inte den som står i visionsdokumentet. En diagnos jämför dem.</p>
+      </div>
+    </div>
+    <div>
+      <div class="sechead"><h2>7.2 Styrning och governance</h2><button class="say" data-say="#t72">▶ Läs upp</button></div>
+      <div id="t72">
+        <p>Styrelser, nämnder och huvudmän har i VSM rollen som System 5 för helheten. Hoverstadts kapitel om governance tar upp hur de kan utöva sin roll utan att dra ner sig i driften, och hur de får en bild av organisationens livskraft och inte bara dess resultat.</p>
+        <p>Två vanliga fel: att styrelsen <b>kollapsar in i System 3</b> och detaljgranskar budgetposter och enskilda ärenden, eller att den blir <b>frånkopplad</b> och bara godkänner det som läggs fram. I det första fallet saknas balans mot framtiden. I det andra saknas identitet och riktning.</p>
+        <p>Fraktalt finns System 5 på varje nivå. Även ett team har en identitet och behöver någon som håller balansen mellan att leverera och att utvecklas.</p>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>7.3 Förändring i en fraktal organisation</h2><button class="say" data-say="#t73">▶ Läs upp</button></div>
+      <div id="t73">
+        <p>Förändringsarbete brukar planeras som projekt: mål, aktiviteter, tidsplan. VSM lägger till en fråga: <b>vilken struktur behöver förändringen</b>, och vilken struktur förändrar den?</p>
+        <ul>
+          <li>En förändring som ändrar hur System 1 är uppdelat ändrar också vad som måste samordnas, alltså System 2.</li>
+          <li>En förändring som drivs från en nivå men genomförs på en annan behöver mandat och förmåga på båda.</li>
+          <li>En organisation som är mitt i en förändring har ofta svagt System 2 och 3 under en tid. Prestationen sjunker innan den förbättras.</li>
+          <li>Förändringsförmågan är själv en funktion, System 4 och 5, som behöver finnas på flera nivåer, inte bara i ett projektkontor.</li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="sechead"><h2>7.4 Vanliga patologier</h2><button class="say" data-say="#t74">▶ Läs upp</button></div>
+      <div id="t74">
+        <p>VSM-praktiker har beskrivit återkommande mönster av organisatorisk ohälsa. Några av de vanligaste:</p>
+        <ul>
+          <li><b>System 5 kollapsar in i 3:</b> högsta ledningen detaljstyr driften.</li>
+          <li><b>Svagt eller saknat System 4:</b> organisationen överraskas av förändringar.</li>
+          <li><b>System 3 bara via kommando:</b> inga förhandlingar, bara order, och enheterna slutar ta ansvar.</li>
+          <li><b>Saknat System 2:</b> konflikter och svängningar som chefer får lösa en och en.</li>
+          <li><b>System 1 utan autonomi:</b> enheter som inte får bestämma det de har kunskap om.</li>
+          <li><b>Blockerade larmvägar:</b> dåliga nyheter når inte fram.</li>
+          <li><b>Hoppad rekursionsnivå:</b> toppen styr direkt två nivåer ner.</li>
+        </ul>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap">
+    <h2>7.5 Experiment: tre fall</h2>
+    <p>Läs fallet och gissa vilken funktion som är svagast. Kör sedan experimentet, så kryssas fallets symtom i diagnosverktyget högst upp.</p>
+    <div class="cards" id="exps7"></div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>7.6 Samma symtom, olika orsaker</h2><button class="say" data-say="#t76">▶ Läs upp</button></div>
+      <div id="t76">
+        <p>Diagnosverktyget är en hjälp att tänka, inte ett facit. Ett symtom kan ha flera orsaker. Långsamma beslut kan bero på för mycket centralisering, men också på att ingen vet vem som äger frågan, eller på att samordningen saknas så att allt blir ett beslut.</p>
+        <p>Pröva därför varje hypotes med frågor och belägg: vem gör det här i dag, hur ofta, med vilken information? Ofta visar det sig att funktionen finns, men på fel nivå eller utan mandat.</p>
+      </div>
+    </div>
+    <div>
+      <div class="sechead"><h2>7.7 Kritisera bilden</h2><button class="say" data-say="#t77">▶ Läs upp</button></div>
+      <div id="t77">
+        <ul>
+          <li><b>Identitet är omstridd.</b> I många organisationer finns flera bilder av vad man är till för. VSM kan synliggöra konflikten men löser den inte.</li>
+          <li><b>Makt och intressen.</b> Kritiker som Werner Ulrich och Michael C. Jackson har påpekat att VSM säger lite om vems intressen organisationen tjänar. Andra systemmetoder, till exempel Soft Systems Methodology, kompletterar.</li>
+          <li><b>Patologilistor kan bli checklistor.</b> Använd dem för att ställa frågor, inte för att sätta etiketter.</li>
+        </ul>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap">
+    <h2>Din egen organisation</h2>
+    <div class="task">
+      <p>Skriv högst två sidor:</p>
+      <ol>
+        <li>Vad säger systemet i fokus att det är till för, och vad visar dess faktiska val? Var skiljer det sig?</li>
+        <li>Vem utövar System 5, och hur håller den balansen mellan drift och framtid?</li>
+        <li>Gör diagnosen i verktyget ovan. Vilka funktioner pekar symtomen på? Pröva varje hypotes med minst ett belägg.</li>
+        <li>Pågår förändringar? Vilka strukturer påverkar de, och på vilka nivåer finns förmågan att genomföra dem?</li>
+      </ol>
+      <p class="note">Läs i boken: kapitel 14–16.</p>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap">
+    <h2>Självtest</h2>
+    <div class="grid2e" id="quiz7"></div>
+    <div class="done"><button class="pri" id="done7">Markera modulen som klar</button><span class="note" id="score7"></span></div>
+  </div></div>
+</section>
+
+<!-- ================= MODUL 8 ================= -->
+<section class="view" id="v-modul-8">
+  <div class="band"><div class="wrap">
+    <h1>Modul 8: Diagnos av din organisation</h1>
+    <p class="lead">Nu samlar du dina analyser till en VSM-diagnos med rekommendationer. Skriv direkt i rutorna nedan, eller klistra in från dina tidigare texter. Texten sparas i den här webbläsaren. När du är klar kopierar du hela diagnosen och klistrar in den i ett dokument.</p>
+    <div class="grid2">
+      <div class="panel">
+        <div class="row" style="margin-bottom:12px">
+          <label for="rCo" style="font-weight:600">Organisation</label><input id="rCo" type="text" placeholder="Organisationen" style="flex:1 1 12em;font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
+          <label for="rRi" style="font-weight:600">System i fokus</label><input id="rRi" type="text" placeholder="Till exempel en förvaltning eller avdelning" style="flex:1 1 12em;font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
+        </div>
+        <div id="rep"></div>
+      </div>
+      <div class="panel" style="position:sticky;top:76px">
+        <h3>Diagnosens status</h3>
+        <div class="bars" id="repBars"></div>
+        <div class="stats">
+          <div class="stat"><b id="repWords">0</b><span>Ord totalt</span></div>
+          <div class="stat"><b id="repDone">0 av 8</b><span>Avsnitt påbörjade</span></div>
+        </div>
+        <div class="row"><button class="pri" id="repCopy">Kopiera hela diagnosen</button><button id="repClear">Rensa</button></div>
+        <p class="note" id="repMsg" style="margin-top:10px">Texten finns bara i den här webbläsaren. Kopiera den till ett dokument för att spara den på riktigt.</p>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>8.1 Modelleringsprocessen</h2><button class="say" data-say="#t81">▶ Läs upp</button></div>
+      <div id="t81">
+        <p>Hoverstadts bok avslutas med en bilaga om hur man går till väga när man modellerar en organisation med VSM. En arbetsgång som brukar fungera:</p>
+        <ol>
+          <li><b>Identitet och systemet i fokus.</b> Bestäm vilken organisation och vilken nivå du analyserar, och vad den faktiskt gör.</li>
+          <li><b>Omvärlden.</b> Vilka delar av omvärlden möter systemet, och hur stor är variationen?</li>
+          <li><b>Rekursion och System 1.</b> Vilka är de primära aktiviteterna, och hur är de uppdelade? Rita nivån ovanför och nivån nedanför.</li>
+          <li><b>Funktion för funktion.</b> Gå igenom System 2, 3, 3*, 4 och 5. Vem utför funktionen, hur, med vilken information?</li>
+          <li><b>Kanaler och balans.</b> Hur hänger funktionerna ihop? Finns larmvägar? Är 3 och 4 i balans?</li>
+          <li><b>Patologier och åtgärder.</b> Vilka mönster ser du, vad orsakar dem, och vad är de minsta förändringarna som gör störst skillnad?</li>
+        </ol>
+        <p>Gör gärna diagnosen tillsammans med dem som arbetar i organisationen. Modellen blir bättre, och slutsatserna får större förankring.</p>
+      </div>
+    </div>
+    <div>
+      <h2>Bedömning</h2>
+      <p>Använd tabellen för att granska din egen diagnos, eller be en kollega göra det.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Kriterium</th><th>Godkänt</th><th>Mycket bra</th></tr></thead>
+        <tbody>
+          <tr><td>Systemet i fokus</td><td>Tydligt avgränsat</td><td>Nivån ovanför och nedanför beskrivs, och valet motiveras</td></tr>
+          <tr><td>Funktionerna</td><td>Alla fem beskrivs</td><td>Det framgår vem som utför dem och med vilken information</td></tr>
+          <tr><td>Belägg</td><td>Påståenden stöds av exempel</td><td>Intervjuer, dokument och iakttagelser används genomgående</td></tr>
+          <tr><td>Samband</td><td>Patologier identifieras</td><td>Patologierna kopplas till varandra och till orsaker</td></tr>
+          <tr><td>Rekommendationer</td><td>Konkreta åtgärder</td><td>Åtgärder på rätt nivå, med risker och vad som ska följas upp</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap grid2e">
+    <div>
+      <div class="sechead"><h2>8.2 Intervjuguide</h2><button class="say" data-say="#t82">▶ Läs upp</button></div>
+      <div id="t82">
+        <p>Intervjua gärna tre till fem personer på olika nivåer och i olika enheter. Frågor som brukar ge mycket:</p>
+        <ol>
+          <li>Vad gör ni här, och för vem? Vad skulle sakna er om ni försvann?</li>
+          <li>Vilka beslut får du fatta själv, och vilka måste gå uppåt? Borde det vara annorlunda?</li>
+          <li>Var krockar ni med andra enheter? Hur löses det?</li>
+          <li>Hur går det till när ni får era resurser? Vad lovar ni i gengäld?</li>
+          <li>Vad rapporterar ni, till vem, och vad händer sedan?</li>
+          <li>När såg ledningen senast hur ni faktiskt arbetar?</li>
+          <li>Hur får ni veta vad som är på väg att förändras? Vad gör ni med det?</li>
+          <li>Om något går riktigt fel, hur lång tid tar det innan rätt person vet?</li>
+        </ol>
+        <p class="note">Ta inte med namn eller känsliga uppgifter i diagnosen utan lov.</p>
+      </div>
+    </div>
+    <div>
+      <div class="sechead"><h2>8.3 Vanliga fällor</h2><button class="say" data-say="#t83">▶ Läs upp</button></div>
+      <div id="t83">
+        <ul>
+          <li><b>Organisationsschemat som modell.</b> VSM beskriver funktioner. Leta efter vem som faktiskt gör vad, inte vad schemat säger.</li>
+          <li><b>En nivå i taget.</b> Problem på en nivå har ofta sin orsak på nivån ovanför eller nedanför. Se modul 2.</li>
+          <li><b>Lösningen är alltid mer centralt.</b> Fråga först om funktionen kan stärkas där den hör hemma.</li>
+          <li><b>Samordning som glöms bort.</b> System 2 är svårast att se. Fråga vad som gör att det fungerar i dag. Se modul 3.</li>
+          <li><b>Etiketter i stället för analys.</b> Att skriva "svagt System 4" räcker inte. Visa vad som händer och varför.</li>
+        </ul>
+        <p>Med pass 8 är kursen klar. Vill du gå vidare, läs Hoverstadts bok och Stafford Beers <i>Diagnosing the System for Organizations</i>, som är skriven som en arbetsbok.</p>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band sec"><div class="wrap">
+    <div class="done"><button class="pri" id="done8">Markera modulen som klar</button><span class="note" id="score8"></span></div>
+  </div></div>
+</section>
+
+</main>
+
+<footer class="band"><div class="wrap">
+  <p>Kursen följer upplägget i Patrick Hoverstadt, <i>The Fractal Organization: Creating Sustainable Organizations with the Viable System Model</i> (John Wiley &amp; Sons, 2008). Den bygger också på Stafford Beers <i>Brain of the Firm</i> (1972), <i>The Heart of Enterprise</i> (1979) och <i>Diagnosing the System for Organizations</i> (1985), och på W. Ross Ashbys <i>An Introduction to Cybernetics</i> (1956). Kurstexten är en egen sammanställning på svenska. Den citerar inte böckerna och ersätter inte läsningen av dem. Verktygen är förenklade modeller med påhittade siffror, och exemplen med grossisten, förvaltningen och fallen i modul 7 är konstruerade för kursen.</p>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem('vsm1_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('vsm1_'+k,JSON.stringify(v))}catch(e){}}};
+const fmt=(x,d=0)=>x.toLocaleString('sv-SE',{maximumFractionDigits:d,minimumFractionDigits:d});
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const draws=[];
+function reg(el,fn){draws.push(fn);try{const ro=new ResizeObserver(()=>fn());ro.observe(el)}catch(e){}}
+
+/* ---------- routing ---------- */
+const views=['oversikt','modul-1','modul-2','modul-3','modul-4','modul-5','modul-6','modul-7','modul-8'];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'oversikt';
+  views.forEach(x=>{$('#v-'+x).classList.toggle('on',x===v);const a=document.querySelector(`.tabs a[data-v="${x}"]`);if(x===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  try{speechSynthesis.cancel()}catch(e){}
+  requestAnimationFrame(()=>draws.forEach(f=>f()))}
+window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
+
+/* ---------- route map + progress ---------- */
+const PASS=[['Livskraft och varietet','Organisationskrisen, Ashbys lag, modellens delar','modul-1','m1'],['Autonomi och värdeskapande','Rekursion, System 1, strategi på varje nivå','modul-2','m2'],['Samordning','System 2, svängningar, IT som samordning','modul-3','m3'],['Sammanhållning och förtroende','System 3 och 3*, resursförhandlingen','modul-4','m4'],['Prestation och livskraft','Beers index, algedoniska signaler','modul-5','m5'],['Omvärld och framtid','System 4, strategisk risk, innovation','modul-6','m6'],['Identitet, styrning och förändring','System 5, governance, patologier','modul-7','m7'],['Diagnos','VSM-diagnos av din organisation','modul-8','m8']];
+function renderRoute(){const d=store.get('done',{});$('#route').innerHTML=PASS.map((p,i)=>`<div class="st pilot"><div class="n">${i+1}</div><h3>${p[0]}</h3><p>${p[1]} · ca 5 h</p><a class="chip" href="#${p[2]}">Modul ${i+1}${d[p[3]]?' ✓':''}</a></div>`).join('')}
+const DONE=[1,2,3,4,5,6,7,8].map(i=>['#done'+i,'m'+i]);
+function prog(){const d=store.get('done',{});const n=DONE.filter(x=>d[x[1]]).length;$('#prog').textContent=`${n} av ${DONE.length} moduler klara`;
+  DONE.forEach(([b,k])=>{$('#ck'+k.slice(1)).textContent=d[k]?'✓':'';$(b).textContent=d[k]?'Klar ✓ (klicka för att ångra)':'Markera modulen som klar'});renderRoute()}
+DONE.forEach(([b,k])=>$(b).addEventListener('click',()=>{const d=store.get('done',{});d[k]=!d[k];store.set('done',d);prog()}));
+
+/* ---------- speech ---------- */
+let speaking=null;
+document.querySelectorAll('[data-say]').forEach(b=>b.addEventListener('click',()=>{
+  try{const ss=window.speechSynthesis;if(!ss)throw 0;
+    if(speaking===b){ss.cancel();speaking=null;b.textContent='▶ Läs upp';return}
+    ss.cancel();document.querySelectorAll('[data-say]').forEach(x=>x.textContent='▶ Läs upp');
+    const u=new SpeechSynthesisUtterance($(b.dataset.say).innerText.replace(/3\*/g,'tre stjärna').replace(/[−]/g,' minus '));u.lang='sv-SE';
+    const v=ss.getVoices().find(v=>/^sv/i.test(v.lang));if(v)u.voice=v;
+    u.onend=()=>{b.textContent='▶ Läs upp';speaking=null};speaking=b;b.textContent='■ Stoppa';ss.speak(u);
+  }catch(e){b.textContent='Uppläsning stöds inte här'}
+}));
+
+/* ---------- quiz + experiment cards ---------- */
+function quiz(el,key,Q,scoreEl){
+  const saved=store.get('q_'+key,{});
+  el.innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q.q}</p>${q.o.map((o,j)=>`<label><input type="radio" name="${key}_${i}" value="${j}" ${saved[i]===j?'checked':''}> ${o}</label>`).join('')}<div class="fb" id="${key}fb${i}"></div></div>`).join('');
+  const upd=()=>{const s=store.get('q_'+key,{});let r=0,n=0;Q.forEach((q,i)=>{if(s[i]!=null){n++;const ok=s[i]===q.a;if(ok)r++;const f=$('#'+key+'fb'+i);f.className='fb on '+(ok?'r':'w');f.textContent=(ok?'Rätt. ':'Inte riktigt. ')+q.w}});scoreEl.textContent=n?`${r} av ${Q.length} rätt`:''};
+  el.addEventListener('change',e=>{const m=e.target.name.match(/_(\d+)$/);const s=store.get('q_'+key,{});s[+m[1]]=+e.target.value;store.set('q_'+key,s);upd()});upd();
+}
+const toTop=id=>$('#'+id+' .band').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+function cards(el,E,apply,view){
+  el.innerHTML=E.map((e,i)=>`<div class="card"><h3>${e.h}</h3><p>${e.q}</p><div class="q" style="border:0;padding:0;margin:0">${e.o.map((o,j)=>`<label><input type="radio" name="${el.id}${i}" value="${j}"> ${o}</label>`).join('')}</div><div class="row" style="margin-top:8px"><button class="pri" data-ex="${i}">Kör experimentet</button></div><div class="ans" id="${el.id}a${i}"></div></div>`).join('');
+  el.addEventListener('click',ev=>{const b=ev.target.closest('[data-ex]');if(!b)return;const i=+b.dataset.ex,x=E[i];const v=document.querySelector(`input[name=${el.id}${i}]:checked`);const a=$('#'+el.id+'a'+i);a.className='ans on';
+    if(!v){a.innerHTML='<span class="cU">Gissa först, välj ett alternativ.</span>';return}
+    a.textContent=(+v.value===x.a?'Rätt gissat. ':'Experimentet visar något annat. ')+x.w;apply(x.p);
+    const sm=document.createElement('a');sm.href='#';sm.textContent=' Se verktyget ↑';sm.addEventListener('click',e=>{e.preventDefault();toTop(view)});a.appendChild(sm)});
+}
+function seg(id,cb){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb()})}
+function segVal(id,attr){const b=$(id).querySelector('button[aria-pressed=true]');return +b.dataset[attr]}
+function segSet(id,attr,v){$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset[attr]===v))}
+function bars(el,rows,note){const mx=Math.max(...rows.map(r=>r.max||r.v),1e-9);
+  el.innerHTML=rows.map(r=>`<div class="br"><span>${r.l}</span><div class="tr"><i style="width:${clamp(r.v/(r.max||mx)*100,0,100)}%;background:${r.c}"></i></div><span class="v">${r.t}</span></div>`).join('')+(note?`<p class="note">${note}</p>`:'')}
+
+/* ---------- line chart ---------- */
+function lineChart(svg,o){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const L=46,R=14,T=14,B=34,w=W-L-R,h=H-T-B,X=x=>L+(x-o.x0)/(o.x1-o.x0)*w,Y=y=>T+h-(y-o.y0)/(o.y1-o.y0)*h;
+  let s='';
+  if(o.shade)s+=`<rect x="${X(o.shade[0])}" y="${T}" width="${X(o.shade[1])-X(o.shade[0])}" height="${h}" fill="var(--line)" opacity=".5"/>`;
+  o.yt.forEach(y=>{s+=`<line x1="${L}" x2="${L+w}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(y)+4}" text-anchor="end">${o.yf?o.yf(y):fmt(y)}</text>`});
+  o.xt.forEach(x=>{s+=`<text x="${X(x)}" y="${T+h+20}" text-anchor="middle">${o.xf?o.xf(x):fmt(x)}</text>`});
+  (o.hl||[]).forEach(l=>{s+=`<line x1="${L}" x2="${L+w}" y1="${Y(l.y)}" y2="${Y(l.y)}" stroke="${l.c||'var(--ink)'}" stroke-width="1.4" stroke-dasharray="5 5"/>${l.t?`<text x="${L+6}" y="${Y(l.y)-6}">${l.t}</text>`:''}`});
+  o.s.forEach(se=>{const p=se.p.map(([x,y])=>`${X(x).toFixed(1)},${Y(clamp(y,o.y0,o.y1)).toFixed(1)}`).join(' ');s+=`<polyline points="${p}" fill="none" stroke="${se.c}" stroke-width="${se.w||2.5}" stroke-linejoin="round" ${se.d?`stroke-dasharray="${se.d}"`:''}/>`});
+  (o.dots||[]).forEach(([x,y])=>{s+=`<circle cx="${X(x)}" cy="${Y(clamp(y,o.y0,o.y1))}" r="6" fill="var(--hot)" stroke="var(--bg)" stroke-width="2"/>`});
+  if(o.xl)s+=`<text x="${L+w}" y="${T+h+20}" text-anchor="end" style="display:none">${o.xl}</text>`;
+  svg.innerHTML=s}
+
+/* ================= VSM-DIAGRAMMET ================= */
+const SYS={
+ '5':{t:'System 5',h:'Identitet och inriktning',q:'Vilka är vi, vilket är vårt syfte och vilka principer ska styra oss?',b:'Bär organisationens identitet och värderingar, och håller balansen mellan driften i dag (System 3) och framtiden (System 4). Det är ofta en styrelse, en nämnd eller högsta ledningen, men funktionen finns på varje nivå: även ett team behöver veta vad det är till för.',e:'Exempel: syfte och värderingar som faktiskt styr svåra val, styrelsens prioriteringar, principer för vad organisationen inte gör.',p:7},
+ '4':{t:'System 4',h:'Omvärld och framtid',q:'Vilka förändringar behöver vi förstå och anpassa oss till?',b:'Ser utåt och framåt: kunder, teknik, regelverk, konkurrenter och samhälle. System 4 behöver en modell av omvärlden och en av organisationen själv, och för en löpande dialog med System 3 om vad som ska förändras.',e:'Exempel: omvärldsanalys, kunddialog, utvecklingsprojekt, piloter, strategiarbete, forskning och innovation.',p:6},
+ '3':{t:'System 3',h:'Intern styrning här och nu',q:'Hur fördelar vi resurser och säkerställer att helheten fungerar här och nu?',b:'Håller ihop System 1-enheterna så att de tillsammans blir mer än summan av delarna. Fördelar resurser mot åtaganden i resursförhandlingen, sätter gemensamma krav och följer upp. Använder kommando sparsamt.',e:'Exempel: budget och verksamhetsplan, uppföljningsmöten, gemensamma krav på kvalitet och säkerhet, fördelning av gemensamma resurser.',p:4},
+ '3s':{t:'System 3*',h:'Granskning',q:'Stämmer bilden i rapporterna med hur det faktiskt är?',b:'Sporadisk, direkt kontakt med verksamheten, förbi de vanliga rapportvägarna. Gör det möjligt att släppa detaljrapportering, eftersom ledningen ibland kan se själv. Fungerar bara om den används för lärande och förtroende.',e:'Exempel: gå och se, stickprov, kvalitetsrevisioner, säkerhetsronder, samtal med kunder och medarbetare.',p:4},
+ '2':{t:'System 2',h:'Samordning',q:'Hur får vi verksamhetens delar att fungera tillsammans?',b:'Dämpar svängningar och konflikter mellan självständiga enheter, utan att styra dem. Ofta osynligt och tas för givet, tills det försvinner. Tjänar enheterna; om det används för att styra blir det System 3 i förklädnad.',e:'Exempel: scheman, bokningssystem, standarder, gemensamma begrepp och data, överlämningsrutiner, planeringsmöten, gemensamma IT-system.',p:3},
+ '1':{t:'System 1',h:'Operativ verksamhet',q:'Hur skapar vi värde och utför vårt uppdrag?',b:'De delar som skapar värde för någon utanför systemet. Varje enhet har sin egen lokala ledning (rutan) och sin egen verksamhet (cirkeln), och möter sin egen del av omvärlden. Varje enhet är i sin tur ett livskraftigt system med samma fem funktioner: det fraktala.',e:'Exempel: en fabrik, en vårdenhet, ett kundsegment, en region, ett produktteam.',p:2},
+ 'env':{t:'Omvärlden',h:'Nuvarande och framtida omvärld',q:'Vad möter organisationen, och vad är på väg?',b:'Varje System 1-enhet möter sin del av omvärlden här och nu. System 4 ser den samlade och framtida omvärlden. Omvärlden har alltid mer variation än organisationen, och därför behövs både dämpning och förstärkning, enligt Ashbys lag.',e:'Exempel: kunder, brukare, patienter, leverantörer, myndigheter, konkurrenter, teknik, politik.',p:1},
+ 'alg':{t:'Algedonisk kanal',h:'Larmvägen',q:'Hur snabbt når ett allvarligt problem den som kan agera?',b:'En direkt larmväg från verksamheten till högsta nivån, förbi hierarkin, när något avviker kraftigt och länge. Ska vara sällsynt och filtrerad, men måste vara säker att använda.',e:'Exempel: avvikelserapportering som når ledningen samma dag, visselblåsarfunktion, regler för vad som alltid ska eskaleras.',p:5}};
+function vsmSVG(){
+  const U=[0,1,2].map(i=>250+i*100);const L='ABC';
+  let s='';
+  // algedonic (behind)
+  s+=`<g class="hit" data-s="alg" tabindex="0" role="button" aria-label="Algedonisk kanal"><path d="M280 ${U[2]+72} V568 H648 V44 H490" stroke="transparent" stroke-width="14" fill="none"/><path class="alg" d="M280 ${U[2]+72} V568 H648 V44 H490"/><text x="640" y="300" text-anchor="end" class="sub" transform="rotate(-90 640 300)" style="fill:var(--hot)">larm</text></g>`;
+  // env
+  s+=`<g class="hit" data-s="env" tabindex="0" role="button" aria-label="Omvärlden"><ellipse class="env" cx="100" cy="116" rx="82" ry="52"/><text x="100" y="112" text-anchor="middle">Framtida</text><text x="100" y="128" text-anchor="middle">omvärld</text>`+U.map((y,i)=>`<ellipse class="env" cx="92" cy="${y+46}" rx="70" ry="32"/><text x="92" y="${y+50}" text-anchor="middle">Omvärld ${L[i]}</text>`).join('')+`</g>`;
+  // lines
+  s+=`<line class="ln" x1="410" y1="68" x2="410" y2="92"/><line class="ln" x1="410" y1="140" x2="410" y2="164"/><line class="ln" x1="330" y1="116" x2="182" y2="116"/><line class="ln" x1="266" y1="188" x2="330" y2="188"/><line class="ln" x1="345" y1="68" x2="345" y2="92"/><line class="ln" x1="345" y1="140" x2="345" y2="164"/>`;
+  s+=`<line class="ln" x1="400" y1="212" x2="400" y2="${U[0]}"/>`+U.slice(1).map((y,i)=>`<line class="ln" x1="400" y1="${U[i]+40}" x2="400" y2="${y}"/>`).join('');
+  s+=`<line class="ln" x1="228" y1="212" x2="228" y2="${U[2]+30}" stroke-dasharray="2 3"/>`+U.map(y=>`<line class="ln" x1="228" y1="${y+30}" x2="262" y2="${y+30}" stroke-dasharray="2 3"/><line class="ln" x1="254" y1="${y+46}" x2="162" y2="${y+46}"/><line class="ln" x1="440" y1="${y+20}" x2="470" y2="${y+20}"/>`).join('');
+  // S1
+  s+=`<g class="hit" data-s="1" tabindex="0" role="button" aria-label="System 1, operativ verksamhet">`+U.map((y,i)=>`<rect class="bx" x="246" y="${y-8}" width="204" height="88" rx="12" style="stroke-dasharray:4 4;stroke:var(--mut)"/><line class="ln" x1="301" y1="${y+36}" x2="360" y2="${y+22}"/><rect class="bx" x="360" y="${y}" width="80" height="40" rx="4"/><text x="400" y="${y+25}" text-anchor="middle">Ledning ${L[i]}</text><circle class="op" cx="280" cy="${y+46}" r="26"/><text x="280" y="${y+51}" text-anchor="middle">${L[i]}</text>`).join('')+`<text x="348" y="${U[2]+96}" text-anchor="middle" class="sub">System 1: enheter som skapar värdet</text></g>`;
+  // management boxes
+  const box=(k,x,y,w,h,a,b,lab)=>`<g class="hit" data-s="${k}" tabindex="0" role="button" aria-label="${lab}"><rect class="bx" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/><text x="${x+w/2}" y="${y+(b?20:h/2+5)}" text-anchor="middle" style="font-weight:600">${a}</text>${b?`<text x="${x+w/2}" y="${y+37}" text-anchor="middle" class="sub">${b}</text>`:''}</g>`;
+  s+=box('5',330,20,160,48,'5 Identitet','syfte och inriktning','System 5, identitet');
+  s+=box('4',330,92,160,48,'4 Omvärld och framtid','där och sedan','System 4, omvärld och framtid');
+  s+=box('3',330,164,160,48,'3 Styrning','här och nu','System 3, intern styrning');
+  s+=box('3s',190,164,76,48,'3*','granskning','System 3 stjärna, granskning');
+  s+=`<g class="hit" data-s="2" tabindex="0" role="button" aria-label="System 2, samordning"><rect class="bx" x="470" y="240" width="44" height="290" rx="6"/><text x="492" y="385" text-anchor="middle" transform="rotate(-90 492 385)" style="font-weight:600">2 Samordning</text></g>`;
+  return s}
+function vsmInfo(k){const x=SYS[k];$('#vsmInfo').innerHTML=`<span class="tag">${x.t}</span><h2>${x.h}</h2><p><b>${x.q}</b></p><p>${x.b}</p><p class="note">${x.e}</p><a class="chip" href="#modul-${x.p}">Fördjupas i modul ${x.p}</a>`;
+  document.querySelectorAll('#vsmMain .hit').forEach(g=>g.classList.toggle('sel',g.dataset.s===k))}
+$('#vsmMain').innerHTML=vsmSVG();$('#vsmDiag').innerHTML=vsmSVG();
+$('#vsmMain').addEventListener('click',e=>{const g=e.target.closest('.hit');if(g)vsmInfo(g.dataset.s)});
+$('#vsmMain').addEventListener('keydown',e=>{const g=e.target.closest('.hit');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();vsmInfo(g.dataset.s)}});
+vsmInfo('1');
+
+/* ================= MODUL 1: varietet ================= */
+const VA={E:$('#vE'),D:$('#vD'),N:$('#vN'),B:$('#vB')},VDEF={E:1000,D:30,N:6,B:2},BOSS=40;
+function setVar(o){Object.keys(o).forEach(k=>VA[k].value=o[k]);drawVar()}
+function calcVar(){const E=+VA.E.value,D=+VA.D.value/100,N=+VA.N.value,B=+VA.B.value;
+  const R=E*(1-D),S=N*25*B,X=Math.max(0,R-S),U=Math.max(0,X-BOSS);return{E,D,N,B,R,S,X,U}}
+function drawVar(){const v=calcVar();
+  $('#ovE').textContent=fmt(v.E);$('#ovD').textContent=fmt(v.D*100)+' %';$('#ovN').textContent=fmt(v.N);$('#ovB').textContent=['','1 Följer manus','2 Grundnivå','3 Erfaren','4 Utbildad och stödd','5 Löser det mesta'][v.B];
+  $('#vRes').textContent=fmt(v.R);$('#vCap').textContent=fmt(v.S+BOSS);$('#vUn').textContent=fmt(v.U);$('#vBoss').textContent=fmt(Math.max(v.X,0)/BOSS*100)+' %';
+  bars($('#varBars'),[{l:'Omvärlden',v:v.E,t:fmt(v.E),c:'var(--hot)'},{l:'Efter dämpning',v:v.R,t:fmt(v.R),c:'var(--hot)'},{l:'Medarbetarna klarar',v:Math.min(v.S,v.R),t:fmt(v.S),c:'var(--ok)'},{l:'Chefen klarar',v:Math.min(BOSS,v.X),t:fmt(BOSS),c:'var(--water)'},{l:'Ohanterat',v:v.U,t:fmt(v.U),c:'var(--hot)'}].map(r=>({...r,max:v.E})),'Antal slags situationer per vecka. Staplarna är skalade mot omvärldens varietet.');
+  const m=$('#vMsg');m.className='okmsg';
+  if(v.U>0&&v.N===0){m.className='warn';m.textContent='Allt går till chefen. Ingen enskild person kan ha lika mycket varietet som omvärlden, så det mesta blir liggande, eskaleras eller hanteras slarvigt.'}
+  else if(v.U>v.R*0.3){m.className='warn';m.textContent=`Obalans: ${fmt(v.U)} slags situationer per vecka saknar svar. De blir köer, klagomål eller improvisation. Dämpa det som kommer in eller förstärk förmågan att svara.`}
+  else if(v.U>0){m.textContent=`Nästan balans. ${fmt(v.U)} situationer per vecka blir ohanterade, och chefen är överbelastad.`}
+  else if(v.D>=0.7){m.className='warn';m.textContent='Balans, men genom kraftig dämpning. Organisationen hanterar allt den ser, men den ser också mycket mindre av vad kunderna egentligen behöver.'}
+  else m.textContent='Balans: organisationens förmåga att svara matchar den variation som når den. Chefen har tid över för sådant som verkligen kräver chefen.'}
+Object.values(VA).forEach(x=>x.addEventListener('input',drawVar));
+$('#vReset').addEventListener('click',()=>setVar(VDEF));
+cards($('#exps1'),[
+ {h:'Chefen tar allt',q:'Ingen medarbetare har befogenhet att lösa ärenden själv. Allt som inte är standard går till chefen. Hur stor del blir ohanterad?',o:['En liten del, chefen är kunnig','Nästan allt som når enheten','Ungefär hälften'],a:1,w:'Chefen klarar 40 slags situationer i veckan, men 700 når enheten. Det är Ashbys lag i praktiken: en person kan inte matcha omvärldens variation, hur kompetent den än är.',p:{E:1000,D:30,N:0,B:2}},
+ {h:'Kraftig dämpning',q:'Ledningen standardiserar erbjudandet hårt och filtrerar bort 80 procent av variationen. Vad händer?',o:['Det ohanterade försvinner, men organisationen ser också mindre av kundernas behov','Det ohanterade ökar','Ingen skillnad'],a:0,w:'Dämpning fungerar: bara 200 slags situationer når enheten, och den klarar dem. Men varje dämpare är ett filter. Det som filtreras bort kan vara just det organisationen borde lära sig av.',p:{E:1000,D:80,N:6,B:2}},
+ {h:'Förstärkning',q:'I stället för att dämpa ger ledningen dubbelt så många medarbetare befogenhet, och utbildar och stöder dem bättre. Vad händer med det ohanterade?',o:['Det går ner till noll','Det halveras ungefär','Ingen effekt, chefen är fortfarande flaskhalsen'],a:0,w:'Förstärkningen räcker för att matcha variationen. Chefen behöver inte längre ta emot det mesta, och kan ägna sig åt det som kräver helheten.',p:{E:1000,D:30,N:12,B:4}}
+],setVar,'v-modul-1');
+quiz($('#quiz1'),'m1',[
+ {q:'Vad menar VSM med att en organisation är livskraftig?',o:['Att den är lönsam','Att den kan upprätthålla en egen existens över tid i en omvärld som förändras','Att den växer'],a:1,w:'Livskraft kräver att organisationen klarar både här och nu och där och sedan. Lönsamhet i dag räcker inte.'},
+ {q:'Vad säger Ashbys lag om nödvändig varietet?',o:['Att ledningen ska ha all information','Att bara variation kan hantera variation: styrningen måste ha lika många svar som det finns situationer','Att man ska minska antalet produkter'],a:1,w:'Den som ska styra något måste ha minst lika stor repertoar som det som ska styras. Annars blir något ohanterat.'},
+ {q:'Vilket är ett exempel på förstärkning av varietet?',o:['Ett standardiserat erbjudande','Delegering och utbildning så att fler kan lösa problem själva','Självservice på webben'],a:1,w:'Förstärkning ökar organisationens förmåga att svara. Standardisering och självservice dämpar i stället det som kommer in.'},
+ {q:'Vad är de fem systemen i VSM?',o:['Fem chefsnivåer','Fem avdelningar','Fem funktioner som måste finnas, oavsett hur de är organiserade'],a:2,w:'Funktionerna kan utföras av samma person eller spridas över många. Det viktiga är att de finns och hänger ihop.'},
+ {q:'Varför kan kraftig dämpning vara riskabel?',o:['Den kostar mycket','Den filtrerar bort information som organisationen kan behöva för att lära och anpassa sig','Den ökar arbetsbelastningen'],a:1,w:'Varje dämpare är ett filter. Om fel saker filtreras bort ser organisationen inte förändringar i tid.'}
+],$('#score1'));
+
+/* ================= MODUL 2: autonomi ================= */
+const AU={K:$('#aK'),C:$('#aC')},ADEF={K:4,C:20,F:0.6},TOPCAP=120;
+function setAuto(o){AU.K.value=o.K;AU.C.value=o.C;segSet('#aF','f',o.F);drawAuto()}
+function calcAuto(){const k=+AU.K.value,c=+AU.C.value/100,f=segVal('#aF','f');
+  const Ld=c*k*100/TOPCAP,wait=Ld<0.95?0.5*Ld/(1-Ld):20,speed=100*Math.exp(-wait/2);
+  const fit=100*(1-0.7*c),coh=100*(c+(1-c)*f)*(c<0.1?0.85+1.5*c:1);
+  return{k,c,f,Ld,wait,speed,fit,coh,via:Math.min(fit,coh,speed)}}
+function drawAuto(){const a=calcAuto();
+  $('#oaK').textContent=fmt(a.k);$('#oaC').textContent=fmt(a.c*100)+' %';
+  $('#aWait').textContent=a.Ld>=0.95?'> 10 v':fmt(a.wait,1)+' v';$('#aFit').textContent=fmt(a.fit);$('#aCoh').textContent=fmt(a.coh);$('#aVia').textContent=fmt(a.via);
+  const m=$('#aMsg');m.className='okmsg';
+  if(a.Ld>=0.95){m.className='warn';m.textContent=`Ledningen ska ta ${fmt(a.c*a.k*100)} beslut i veckan men hinner med ${TOPCAP}. Kön växer, och enheterna väntar eller börjar kringgå ledningen.`}
+  else if(a.coh<60){m.className='warn';m.textContent='Snabbt och lokalt anpassat, men splittrat. Utan tydliga ramar drar enheterna åt olika håll, och helheten förlorar sina fördelar.'}
+  else if(a.via>=75)m.textContent='Autonomi inom ramar: de flesta beslut fattas där kunskapen finns, ledningen hinner med det som kräver helheten, och ramarna håller ihop organisationen.';
+  else if(a.fit<70)m.textContent='Mycket beslutas centralt. Ledningen hinner med, men enheterna kan inte anpassa sig till sina egna förutsättningar.';
+  else m.textContent='Rimlig balans, men det finns mer att vinna. Pröva tydligare ramar och färre beslut uppåt.';
+  drawTree(a)}
+function drawTree(a){const W=640,k=a.k,over=a.Ld>=0.95,cx=320;let s='';
+  const xs=[...Array(k)].map((_,i)=>40+(W-80)*(i+.5)/k);
+  xs.forEach((x,i)=>{s+=`<line x1="${cx}" y1="62" x2="${x}" y2="140" stroke="${over?'var(--hot)':'var(--water)'}" stroke-width="${1+a.c*7}" opacity=".75"/>`;
+    [-1,0,1].forEach(d=>{const tx=x+d*Math.min(22,(W-80)/k/3.2);s+=`<line x1="${x}" y1="172" x2="${tx}" y2="206" stroke="var(--mut)"/><circle cx="${tx}" cy="214" r="8" fill="var(--okl)" stroke="var(--ok)"/>`});
+    s+=`<rect x="${x-Math.min(36,(W-80)/k/2-4)}" y="140" width="${2*Math.min(36,(W-80)/k/2-4)}" height="32" rx="6" fill="var(--bg)" stroke="var(--ink)"/><text x="${x}" y="161" text-anchor="middle">Enhet ${i+1}</text>`});
+  s+=`<rect x="${cx-70}" y="22" width="140" height="40" rx="6" fill="${over?'var(--hotl)':'var(--waterl)'}" stroke="${over?'var(--hot)':'var(--water)'}" stroke-width="2"/><text x="${cx}" y="47" text-anchor="middle" style="font-weight:600">Ledningen</text>`;
+  const q=Math.min(24,Math.round(a.Ld>=0.95?24:a.wait*6));for(let i=0;i<q;i++)s+=`<rect x="${cx+78+(i%12)*9}" y="${26+Math.floor(i/12)*10}" width="7" height="7" rx="1" fill="var(--hot)"/>`;
+  if(q)s+=`<text x="${cx+78}" y="${q>12?58:48}" class="sub" style="font-size:11px;fill:var(--mut)">beslut i kö</text>`;
+  s+=`<text x="${W/2}" y="244" text-anchor="middle" style="font-size:11px;fill:var(--mut)">Varje enhet har egna team, och samma frågor upprepas på varje nivå</text>`;
+  $('#autoTree').innerHTML=s}
+Object.values(AU).forEach(x=>x.addEventListener('input',drawAuto));seg('#aF',drawAuto);
+$('#aReset').addEventListener('click',()=>setAuto(ADEF));
+cards($('#exps2'),[
+ {h:'Allt till toppen',q:'Ledningen vill ha kontroll och kräver att alla beslut lyfts uppåt. Vad händer?',o:['Besluten blir snabbare och mer samstämmiga','Ledningen blir en flaskhals och väntetiden skjuter i höjden','Ingen märkbar skillnad'],a:1,w:'400 beslut i veckan möter en kapacitet på 120. Sammanhållningen blir hög på papperet, men organisationen står still och enheterna förlorar sin anpassning.',p:{K:4,C:100,F:0.6}},
+ {h:'Allt lokalt, utan ramar',q:'Inga beslut lyfts uppåt, och det finns inga tydliga gemensamma ramar. Hur ser det ut?',o:['Både snabbt och sammanhållet','Snabbt och lokalt anpassat, men splittrat','Långsamt'],a:1,w:'Väntetiden försvinner och anpassningen är maximal, men sammanhållningen är låg. Enheterna blir öar, och helhetens fördelar går förlorade.',p:{K:4,C:0,F:0.3}},
+ {h:'Autonomi inom ramar',q:'Bara 10 procent av besluten lyfts, och ramarna är tydliga: syfte, mandat och gemensamma regler. Vad händer?',o:['Bäst livskraft av de tre försöken','Sämst sammanhållning','Ledningen blir överbelastad'],a:0,w:'Det är VSM:s grundidé: maximal självständighet så länge helheten hänger ihop. Tydliga ramar ersätter detaljstyrning.',p:{K:4,C:10,F:0.9}}
+],setAuto,'v-modul-2');
+quiz($('#quiz2'),'m2',[
+ {q:'Hur ser VSM på autonomi och kontroll?',o:['Som motsatser på en skala','Som förenliga: maximal självständighet så länge helheten hänger ihop','Som något som bara gäller privata företag'],a:1,w:'Frågan är inte hur mycket makt toppen ska ha, utan vilka beslut som kräver helheten.'},
+ {q:'Vad betyder rekursion i VSM?',o:['Att samma fem funktioner behövs på varje nivå, i olika skala','Att organisationen upprepar sina misstag','Att alla enheter ska vara lika stora'],a:0,w:'Varje System 1-enhet är själv ett livskraftigt system. Det är det fraktala.'},
+ {q:'Vad kännetecknar en primär aktivitet?',o:['Den har flest anställda','Den skapar värde för någon utanför systemet och skulle i princip kunna stå på egna ben','Den rapporterar direkt till VD'],a:1,w:'Stödaktiviteter som ekonomi och IT finns för att hjälpa de primära och hör hemma i System 2 eller 3.'},
+ {q:'Varför behöver även en enskild enhet arbeta strategiskt?',o:['För att ledningen inte har tid','För att varje enhet har en egen omvärld som förändras, och den kunskapen finns lokalt','För att det står i lagen'],a:1,w:'I det fraktala perspektivet behöver varje nivå ett eget System 4, inom sitt mandat.'},
+ {q:'Vad är ett vanligt fel när det gäller rekursionsnivåer?',o:['Att en nivå saknas i praktiken, så att toppen styr flera nivåer ner','Att det finns för många team','Att enheterna har egna budgetar'],a:0,w:'En hoppad nivå ger överbelastad ledning och mellanchefer utan verkligt mandat.'}
+],$('#score2'));
+
+/* ================= MODUL 3: samordning ================= */
+const OS={D:$('#oD'),G:$('#oG')},ODEF={D:2,G:0.6,S:0},OK=100;
+function setOsc(o){OS.D.value=o.D;OS.G.value=o.G;segSet('#oS','s',o.S);drawOsc()}
+function simOsc(D,g,s2){const a=[55],b=[45],T=[];
+  for(let t=0;t<52;t++){T.push(a[t]+b[t]);
+    const d=s2>=1?0:D,gg=s2==2?Math.min(g,0.5):g,seen=T[Math.max(0,t-d)],gap=OK-seen;
+    let na=a[t]+gg*0.5*gap,nb=b[t]+gg*0.5*gap;
+    if(t===5){na+=25;if(s2===2)nb-=20}
+    a.push(clamp(na,0,150));b.push(clamp(nb,0,150))}
+  return{a,b,T}}
+function drawOsc(){const D=+OS.D.value,g=+OS.G.value,s2=segVal('#oS','s');
+  $('#ooD').textContent=D?fmt(D)+(D>1?' veckor':' vecka'):'Ingen';$('#ooG').textContent=fmt(g,1);
+  const r=simOsc(D,g,s2),T=r.T;const over=T.filter(x=>x>105).length,idle=T.filter(x=>x<95).length,peak=Math.max(...T);
+  $('#oOver').textContent=fmt(over);$('#oIdle').textContent=fmt(idle);$('#oPeak').textContent=fmt(peak);
+  const m=$('#oMsg');m.className='okmsg';
+  if(s2===2)m.textContent='Gemensamma spelregler: när A får sin brådskande order flyttas annat arbete direkt enligt en överenskommen regel. Belastningen ligger nära kapaciteten hela tiden.';
+  else if(over+idle>20){m.className='warn';m.textContent='Svängningar: varje enhet reagerar förnuftigt på det den ser, men bilden är gammal. De rättar till samma problem flera gånger och skapar nya. Ingen gör fel, problemet sitter mellan enheterna.'}
+  else if(over+idle>6)m.textContent='Några svängningar innan det lugnar sig. Kortare fördröjning eller mildare reaktioner dämpar dem.';
+  else m.textContent='Lugnt: enheterna anpassar sig utan att överreagera. Störningen vecka 6 rättas till inom några veckor.';
+  const y1=Math.max(160,Math.ceil(peak/20)*20);
+  lineChart($('#oscChart'),{x0:0,x1:51,y0:0,y1,yt:[0,y1/4,y1/2,3*y1/4,y1],xt:[0,10,20,30,40,50],xf:x=>'v. '+(x+1),hl:[{y:OK,t:'kapacitet 100'}],s:[{p:r.a.slice(0,52).map((y,i)=>[i,y]),c:'var(--ok)',w:1.6},{p:r.b.slice(0,52).map((y,i)=>[i,y]),c:'var(--hot)',w:1.6},{p:T.map((y,i)=>[i,y]),c:'var(--water)',w:3}]})}
+Object.values(OS).forEach(x=>x.addEventListener('input',drawOsc));seg('#oS',drawOsc);reg($('#oscChart'),drawOsc);
+$('#oReset').addEventListener('click',()=>setOsc(ODEF));
+cards($('#exps3'),[
+ {h:'Färsk information',q:'Enheterna får se läget direkt, utan fördröjning, men samordnar sig inte i övrigt. Vad händer med svängningarna?',o:['De försvinner nästan helt','De blir större','Ingen skillnad'],a:0,w:'Fördröjningen är motorn i svängningarna. Med aktuell information räcker det med måttliga reaktioner för att systemet ska lugna sig.',p:{D:0,G:0.6,S:0}},
+ {h:'Kraftfulla reaktioner',q:'Med två veckors fördröjning bestämmer sig enheterna för att reagera snabbt och kraftigt för att få bort köerna. Vad händer?',o:['Köerna försvinner snabbare','Svängningarna växer och blir värre','Samma som förut'],a:1,w:'Kraftiga reaktioner på gammal information förstärker svängningarna. Varje försök att rätta till förvärrar nästa vecka.',p:{D:2,G:1,S:0}},
+ {h:'Gemensamma spelregler',q:'Tre veckors fördröjning och kraftiga reaktioner, men enheterna inför en gemensam tavla, en fördelningsregel och gemensam planering. Vad händer?',o:['Fortfarande stora svängningar, fördröjningen är kvar','Belastningen ligger nära kapaciteten nästan hela tiden','Kapaciteten utnyttjas sämre'],a:1,w:'System 2 tar bort fördröjningen och dämpar reaktionerna. Ingen chef behövde bestämma, enheterna följer spelregler de har kommit överens om.',p:{D:3,G:0.9,S:2}}
+],setOsc,'v-modul-3');
+quiz($('#quiz3'),'m3',[
+ {q:'Varför uppstår svängningar mellan självständiga enheter?',o:['För att någon gör fel','För att varje enhet reagerar förnuftigt på information som är försenad eller ofullständig','För att enheterna är för små'],a:1,w:'Problemet uppstår mellan enheterna, och därför kan ingen enhet lösa det ensam.'},
+ {q:'Vad är System 2:s uppgift?',o:['Att styra enheterna','Att dämpa svängningar och konflikter mellan enheterna','Att bevaka omvärlden'],a:1,w:'System 2 tjänar enheterna och hjälper dem att samsas utan att någon bestämmer över dem.'},
+ {q:'Vilket är ett typiskt exempel på System 2?',o:['Ett gemensamt bokningssystem eller schema','En strategiplan','En styrelse'],a:0,w:'Scheman, standarder, gemensamma begrepp och IT-system är klassiska System 2-mekanismer.'},
+ {q:'Varför stryks samordning ofta i besparingar?',o:['För att den är dyr','För att fungerande samordning ser ut som byråkrati och effekten av att ta bort den kommer med fördröjning','För att den är olaglig'],a:1,w:'Samordning syns inte när den fungerar. Kostnaden för att ta bort den visar sig senare, i gränssnitten.'},
+ {q:'Vad händer om System 2 används för att styra enheterna?',o:['Det blir effektivare','Det blir System 3 i förklädnad, och enheterna börjar kringgå det','Ingenting'],a:1,w:'Samordning som upplevs som kontroll förlorar sin legitimitet och sin funktion.'}
+],$('#score3'));
+
+/* ================= MODUL 4: granskning ================= */
+const MO={R:$('#mR'),A:$('#mA')},MDEF={R:70,A:10,U:1};
+function setMon(o){MO.R.value=o.R;MO.A.value=o.A;segSet('#mU','u',o.U);drawMon()}
+function calcMon(){const r=+MO.R.value/100,a=+MO.A.value/100,u=segVal('#mU','u');
+  const burden=3+22*r,gaming=r*(u?0.55:0.15)*(1-0.7*a),cov=1-(1-0.65*r)*(1-0.75*a),know=100*cov*(1-gaming);
+  const trust=clamp(100*(0.9-0.35*r-0.15*a*(u?1:0.2)-(u?0.15:0)+(u?0:0.08)),0,100);return{r,a,u,burden,gaming,know,trust}}
+function drawMon(){const x=calcMon();$('#omR').textContent=fmt(x.r*100)+' %';$('#omA').textContent=fmt(x.a*100)+' %';
+  bars($('#monBars'),[{l:'Rapporteringsbörda',v:x.burden,max:30,t:fmt(x.burden)+' %',c:'var(--hot)'},{l:'Anpassade siffror',v:x.gaming*100,max:100,t:fmt(x.gaming*100)+' %',c:'var(--hot)'},{l:'Kunskap om läget',v:x.know,max:100,t:fmt(x.know),c:'var(--water)'},{l:'Förtroende',v:x.trust,max:100,t:fmt(x.trust),c:'var(--ok)'}],'Rapporteringsbörda i procent av arbetstiden. Anpassade siffror: andel rapporter som har formats efter målet. Kunskap och förtroende på en skala 0–100.');
+  const m=$('#mMsg');m.className='okmsg';
+  if(x.r>=0.6&&x.a<0.3){m.className='warn';m.textContent=`Mycket rapporter, lite direkt insyn. Enheterna lägger ${fmt(x.burden)} procent av tiden på rapporter, och en stor del av siffrorna har anpassats. Ledningen vet mindre än den tror.`}
+  else if(x.u===1&&x.trust<60)m.textContent='Granskningen ger kunskap, men när den används för sanktioner sjunker förtroendet och enheterna börjar visa upp det som ser bra ut.';
+  else if(x.know>=50&&x.trust>=70)m.textContent='Granskning för förtroende: färre rapporter, direkt insyn då och då, och uppgifterna används för att lära. Ledningen vet mer, och enheterna får mer frihet.';
+  else if(x.know<35)m.textContent='Ledningen har dålig bild av läget. Antingen rapporteras för lite, eller så används rapporterna så att de förlorar sitt värde.';
+  else m.textContent='En mellanväg. Jämför med experimenten nedan.'}
+Object.values(MO).forEach(x=>x.addEventListener('input',drawMon));seg('#mU',drawMon);
+$('#mReset').addEventListener('click',()=>setMon(MDEF));
+cards($('#exps4'),[
+ {h:'Rapportera allt',q:'Ledningen kräver att allt rapporteras varje vecka, och avvikelser leder till förklaringskrav. Ökar kunskapen om verkligt läge?',o:['Ja, kraftigt','Bara lite, eftersom siffrorna börjar anpassas efter målen','Nej, den blir noll'],a:1,w:'Bördan ökar kraftigt, men mer än hälften av siffrorna formas efter vad som förväntas. Kunskapen ökar knappt, och förtroendet sjunker.',p:{R:100,A:0,U:1}},
+ {h:'Granskning för förtroende',q:'Ledningen halverar de löpande rapporterna, granskar oftare direkt i verksamheten och använder uppgifterna för lärande. Vad händer?',o:['Mindre börda, mer kunskap och högre förtroende','Mindre börda men sämre kunskap','Mer börda'],a:0,w:'Det är tanken bakom System 3*: om ledningen ibland kan se själv behövs inte rapporter om allt. Och när uppgifterna används för att lära finns det ingen anledning att försköna dem.',p:{R:30,A:60,U:0}},
+ {h:'Samma granskning, annan användning',q:'Samma upplägg, men uppgifterna används för kontroll och sanktioner. Vad ändras mest?',o:['Kunskapen rasar','Förtroendet sjunker tydligt, kunskapen något','Ingenting'],a:1,w:'Samma mätning kan bygga eller rasera förtroende. Det avgörande är vad som händer med uppgifterna.',p:{R:30,A:60,U:1}}
+],setMon,'v-modul-4');
+quiz($('#quiz4'),'m4',[
+ {q:'Vad är resursförhandlingen?',o:['Löneförhandlingar med facket','Överenskommelsen där en enhet får resurser och åtar sig att leverera något i gengäld','Upphandling av leverantörer'],a:1,w:'Resursförhandlingen är huvudkanalen mellan System 3 och System 1. Den bygger på att båda parter har kunskap som behövs.'},
+ {q:'När bör kommandokanalen användas?',o:['Så ofta som möjligt','Sparsamt, för sådant som verkligen gäller alla, till exempel lagar och säkerhet','Aldrig'],a:1,w:'En ledning som styr allt med kommando får en organisation som väntar på order.'},
+ {q:'Vad är System 3*?',o:['Löpande månadsrapporter','Sporadisk, direkt granskning i verksamheten, förbi de vanliga rapportvägarna','Styrelsens möten'],a:1,w:'3* ger en direkt bild och gör det möjligt att minska detaljrapporteringen.'},
+ {q:'Vad beskriver Goodharts lag?',o:['Att mått som blir mål slutar vara bra mått','Att fler mått alltid ger bättre styrning','Att budgeten alltid överskrids'],a:0,w:'När enheter belönas eller straffas efter ett nyckeltal förbättrar de nyckeltalet, med eller utan att verksamheten blir bättre.'},
+ {q:'Varför är parallella processer för budget, kvalitet, risk och uppföljning ett problem ur VSM-perspektiv?',o:['De är olagliga','De är delar av samma funktion, System 3, och uppdelningen ökar bördan och gör att ingen ser helheten','De tar för lite tid'],a:1,w:'När samma ledningsfråga delas i flera spår rapporterar enheterna samma sak flera gånger, och sambanden går förlorade.'}
+],$('#score4'));
+
+/* ================= MODUL 5: larm och index ================= */
+const LA={K:$('#lK'),N:$('#lN'),S:$('#lS')},LDEF={K:1,N:1,S:2};let lSeed=7;
+function setAlg(o){Object.keys(o).forEach(k=>{if(LA[k])LA[k].value=o[k]});if(o.seed)lSeed=o.seed;drawAlg()}
+function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function series(seed,shift){const r=rng(seed);const z=()=>{let u=0;for(let i=0;i<12;i++)u+=r();return u-6};return[...Array(52)].map((_,t)=>z()-(t>=29?shift:0))}
+function calcAlg(){const k=+LA.K.value,n=+LA.N.value,S=+LA.S.value;const zs=series(lSeed,S);let run=0;const al=[];
+  zs.forEach((z,t)=>{if(Math.abs(z)>k){run++;if(run===n){al.push(t);run=0}}else run=0});
+  const fa=al.filter(t=>t<29).length,first=al.find(t=>t>=29);return{k,n,S,zs,al,fa,delay:first==null?null:first-28}}
+const MU=92,SD=2.5;
+function drawAlg(){const x=calcAlg();$('#olK').textContent='± '+fmt(x.k,2)+' σ';$('#olN').textContent=fmt(x.n)+(x.n>1?' veckor':' vecka');$('#olS').textContent=x.S?'− '+fmt(x.S,1)+' σ':'Inget';
+  $('#lFalse').textContent=fmt(x.fa);$('#lDelay').textContent=x.S===0?'–':x.delay==null?'Inget larm':fmt(x.delay);
+  const m=$('#lMsg');m.className='okmsg';
+  if(x.fa>=4){m.className='warn';m.textContent=`${x.fa} falsklarm på 29 veckor. Ledningen reagerar på brus, ställer krav på åtgärder som inte behövs och slutar till sist ta larmen på allvar.`}
+  else if(x.S>0&&x.delay==null){m.className='warn';m.textContent='Det verkliga problemet larmas aldrig. Filtret är så grovt att även en verklig förändring passerar obemärkt.'}
+  else if(x.S>0&&x.delay>6)m.textContent=`Få falsklarm, men problemet upptäcks först efter ${x.delay} veckor. Det kan vara för sent.`;
+  else if(x.S===0)m.textContent=`Ingen verklig förändring i serien. Alla ${x.al.length} larm är falsklarm.`;
+  else m.textContent=`En rimlig balans: ${x.fa} falsklarm och upptäckt efter ${x.delay} ${x.delay>1?'veckor':'vecka'}. Enheten får chansen att rätta tillfälliga avvikelser själv.`;
+  const v=x.zs.map(z=>MU+SD*z);
+  lineChart($('#algChart'),{x0:0,x1:51,y0:76,y1:100,yt:[76,80,84,88,92,96,100],yf:y=>y+' %',xt:[0,10,20,29,40,50],xf:t=>'v. '+(t+1),shade:[29,51],hl:[{y:MU+x.k*SD},{y:MU-x.k*SD}],s:[{p:v.map((y,i)=>[i,y]),c:'var(--water)',w:2.2}],dots:x.al.map(t=>[t,v[t]])})}
+Object.values(LA).forEach(x=>x.addEventListener('input',drawAlg));reg($('#algChart'),drawAlg);
+$('#lReset').addEventListener('click',()=>{lSeed=7;setAlg(LDEF)});$('#lNew').addEventListener('click',()=>{lSeed=Math.floor(Math.random()*1e6);drawAlg()});
+cards($('#exps5'),[
+ {h:'Larma på allt',q:'Larmet går så fort ett värde avviker en halv standardavvikelse, en enda vecka. Vad händer?',o:['Få larm och snabb upptäckt','Många falsklarm, och ledningen slutar lyssna','Problemet upptäcks aldrig'],a:1,w:'Det verkliga problemet upptäcks direkt, men det drunknar bland falsklarm. En algedonisk kanal som larmar varje vecka är ingen larmkanal.',p:{K:0.5,N:1,S:2,seed:7}},
+ {h:'Grovt filter',q:'Larmet kräver tre standardavvikelser fyra veckor i rad. Vad händer med det verkliga problemet?',o:['Det upptäcks snabbt','Det upptäcks sent eller inte alls','Det ger många falsklarm'],a:1,w:'Inga falsklarm, men inte heller något larm när det gäller. Ett filter som skyddar ledningen helt skyddar den också från verkligheten.',p:{K:3,N:4,S:2,seed:7}},
+ {h:'Ge enheten en chans',q:'Larmgräns 1,5 standardavvikelser, två veckor i rad. Hur blir balansen?',o:['Nästan inga falsklarm och upptäckt inom några veckor','Många falsklarm','Inget larm alls'],a:0,w:'Väntetiden ger enheten tid att rätta tillfälliga avvikelser själv. Larmet går först när avvikelsen består, precis som Beer tänkte sig.',p:{K:1.5,N:2,S:2,seed:7}}
+],setAlg,'v-modul-5');
+const IX={P:$('#iP'),C:$('#iC'),A:$('#iA')};
+function drawIdx(){const P=+IX.P.value,C=+IX.C.value,A=+IX.A.value;$('#oiP').textContent=fmt(P);$('#oiC').textContent=fmt(C);$('#oiA').textContent=fmt(A);
+  const pr=A/C,la=C/P,pe=A/P;
+  bars($('#idxBars'),[{l:'Produktivitet A/K',v:pr,max:1,t:fmt(pr*100)+' %',c:'var(--water)'},{l:'Latens K/P',v:la,max:1,t:fmt(la*100)+' %',c:'var(--ok)'},{l:'Prestation A/P',v:pe,max:1,t:fmt(pe*100)+' %',c:'var(--ink)'}],'A = aktualitet, K = kapabilitet, P = potential. Prestation = produktivitet × latens.');
+  const m=$('#iMsg');m.className='okmsg';
+  if(C>P||A>C){m.className='warn';m.textContent='Orimliga värden: aktualitet ska inte vara större än kapabilitet, och kapabilitet inte större än potential. Justera reglagen, eller fråga dig om uppskattningarna är för låga.'}
+  else if(pr<la-0.1)m.textContent='Låg produktivitet: verksamheten använder inte fullt ut det den redan kan. Leta efter hinder i det dagliga arbetet, samordning och resursfördelning (System 2 och 3).';
+  else if(la<pr-0.1)m.textContent='Hög latens: mycket förmåga är inlåst. Verksamheten gör det mesta av det den har, men skulle kunna mer med utveckling (System 4 och resursförhandlingen).';
+  else m.textContent='Produktivitet och latens är i balans. Båda vägarna, bättre användning och mer utveckling, kan höja prestationen.'}
+Object.values(IX).forEach(x=>x.addEventListener('input',drawIdx));
+quiz($('#quiz5'),'m5',[
+ {q:'Vad är skillnaden mellan prestation och livskraft?',o:['Ingen','Prestation gäller hur väl verksamheten gör sitt jobb i dag; livskraft gäller förmågan att fortsätta finnas','Livskraft mäts bara i pengar'],a:1,w:'En organisation kan prestera mycket väl i dag och ändå vara på väg att förlora sin livskraft.'},
+ {q:'Vad är latens i Beers mening?',o:['Fördröjning i rapporter','Kapabilitet delat med potential: hur mycket förmåga som är inlåst','Aktualitet delat med kapabilitet'],a:1,w:'Låg latens betyder att mycket kunde uppnås om resurserna utvecklades och hindren togs bort.'},
+ {q:'Vad är en algedonisk signal?',o:['En månadsrapport','Ett larm som går direkt till högsta nivån när något avviker kraftigt och länge','En kundenkät'],a:1,w:'Ordet kommer från grekiskans smärta och njutning. Signalen går förbi de vanliga rapportvägarna.'},
+ {q:'Varför ska ett larm ha en väntetid?',o:['För att spara pengar','För att enheten ska få en chans att rätta tillfälliga avvikelser själv, och ledningen inte reagera på brus','För att ledningen är upptagen'],a:1,w:'Väntetiden filtrerar bort brus och respekterar enhetens autonomi. Men för lång väntetid gör att verkliga problem upptäcks för sent.'},
+ {q:'Vad händer om ledningen reagerar på varje uppgång och nedgång i ett mått?',o:['Verksamheten blir stabilare','Den reagerar på brus, och åtgärderna kan själva skapa svängningar','Ingenting'],a:1,w:'Det är samma mekanism som i pass 3. Statistisk processtyrning skiljer vanlig variation från särskild variation.'}
+],$('#score5'));
+
+/* ================= MODUL 6: 3–4-balansen ================= */
+const BDEF={S:10,R:0.025,Q:0.6};
+function setBal(o){$('#bS').value=o.S;segSet('#bR','r',o.R);segSet('#bQ','q',o.Q);drawBal()}
+function simBal(s,r,q){let E=0.9,F=0.85;const out=[];const Es=1-0.9*s;
+  for(let t=0;t<=40;t++){out.push([t/4,E,F,E*F]);E+=0.3*(Es-E);F+=-r*F+0.25*s*q*(1-F)}return out}
+function drawBal(){const s=+$('#bS').value/100,r=segVal('#bR','r'),q=segVal('#bQ','q');$('#obS').textContent=fmt(s*100)+' %';
+  const o=simBal(s,r,q),end=o[40][3],avg=o.reduce((a,x)=>a+x[3],0)/o.length;
+  $('#bEnd').textContent=fmt(end*100);$('#bSum').textContent=fmt(avg*100);
+  let best=0,bv=-1;for(let x=0;x<=60;x+=5){const oo=simBal(x/100,r,q),av=oo.reduce((a,y)=>a+y[3],0)/oo.length;if(av>bv){bv=av;best=x}}
+  const m=$('#bMsg');m.className='okmsg';const tip=best===0?' Utan fungerande dialog lönar sig ingen uppmärksamhet på framtiden alls i modellen: det är kopplingen till besluten som avgör.':` Med dessa förutsättningar ger cirka ${best} procent högst resultat i genomsnitt över tio år.`;
+  if(s===0){m.className='warn';m.textContent='Bara här och nu: organisationen blir allt effektivare på något som passar omvärlden allt sämre. Resultatet sjunker trots att driften är perfekt.'+tip}
+  else if(q<=0.2&&s>=0.3){m.className='warn';m.textContent='Mycket tid på framtiden, men insikterna påverkar inte besluten. Det kostar effektivitet utan att ge passform: strategi som aldrig når budgeten.'+tip}
+  else if(Math.abs(s*100-best)<=5)m.textContent='Nära balans mellan System 3 och 4 för den här omvärlden.'+tip;
+  else if(s*100<best)m.textContent='För lite uppmärksamhet på omvärlden för den här förändringstakten. Passformen urholkas.'+tip;
+  else m.textContent='Mer uppmärksamhet på framtiden än vad som lönar sig här. Driften blir lidande.'+tip;
+  lineChart($('#balChart'),{x0:0,x1:10,y0:0,y1:100,yt:[0,25,50,75,100],xt:[0,2,4,6,8,10],xf:x=>'år '+x,s:[{p:o.map(x=>[x[0],x[1]*100]),c:'var(--water)',w:2},{p:o.map(x=>[x[0],x[2]*100]),c:'var(--hot)',w:2},{p:o.map(x=>[x[0],x[3]*100]),c:'var(--ink)',w:3.2}]})}
+$('#bS').addEventListener('input',drawBal);seg('#bR',drawBal);seg('#bQ',drawBal);reg($('#balChart'),drawBal);
+$('#bReset').addEventListener('click',()=>setBal(BDEF));
+cards($('#exps6'),[
+ {h:'Bara drift',q:'Ledningen lägger all sin uppmärksamhet på att driva och effektivisera verksamheten. Hur ser det ut år 10?',o:['Mycket effektiv men med dålig passform, och resultatet har fallit','Resultatet stiger stadigt','Ingen förändring'],a:0,w:'Effektiviteten är maximal, men passformen urholkas år för år. Det är mönstret bakom många företag som var som bäst strax före krisen.',p:{S:0,R:0.025,Q:0.6}},
+ {h:'Strategi utan koppling',q:'Hälften av uppmärksamheten går till framtiden, i en strategifunktion som saknar koppling till resursbesluten. Hur går det?',o:['Bättre än nuläget','Sämre än nuläget: det kostar effektivitet men ger lite passform','Det spelar ingen roll'],a:1,w:'System 4 utan dialog med System 3 blir rapporter och visioner. Det är Hoverstadts poäng om att strategi och styrning inte kan skiljas åt.',p:{S:50,R:0.025,Q:0.2}},
+ {h:'Snabb omvärld',q:'Omvärlden förändras snabbt, och dialogen mellan 3 och 4 är löpande. Lönar det sig att lägga 30 procent på framtiden i stället för 10?',o:['Ja, det ger högre resultat i genomsnitt över tio år','Nej, 10 procent är alltid bäst','Det spelar ingen roll'],a:0,w:'Ju snabbare omvärlden förändras, desto mer System 4 behövs. Den rätta balansen beror på läget, och det är System 5:s uppgift att avgöra den.',p:{S:30,R:0.05,Q:1}}
+],setBal,'v-modul-6');
+quiz($('#quiz6'),'m6',[
+ {q:'Vilka två modeller behöver System 4?',o:['En av omvärlden och en av organisationen själv','En budget och en organisationsplan','En av konkurrenterna och en av kunderna'],a:0,w:'Utan en modell av vad organisationen klarar blir omvärldsanalysen fri fantasi. Den modellen kommer från System 3.'},
+ {q:'Vad är strategisk risk i Hoverstadts mening?',o:['Risken för olyckor i verksamheten','Förändringar i omvärlden som kan hota organisationens livskraft','Risken att budgeten överskrids'],a:1,w:'De största hoten är ofta förändringar som gör organisationens sätt att skapa värde mindre relevant.'},
+ {q:'Vad händer när System 3 dominerar över System 4?',o:['Organisationen blir allt effektivare på det den redan gör, tills omvärlden har gått vidare','Organisationen blir mer innovativ','Ingenting'],a:0,w:'Det är den klassiska fällan för framgångsrika organisationer.'},
+ {q:'Hur ser VSM på strategi?',o:['Som ett dokument som tas fram vart tredje år','Som ett pågående samtal mellan System 3 och 4, balanserat av System 5','Som ledningsgruppens exklusiva uppgift'],a:1,w:'Strategi är en förmåga, inte ett dokument. Och den behövs på varje rekursionsnivå.'},
+ {q:'Varför kan nya verksamheter behöva skydd?',o:['För att de är olagliga','För att de är svaga i början och förlorar om de mäts med samma mått som det etablerade','För att de är dyra'],a:1,w:'System 4 kan behöva ge det nya egen budget, egna mått och eget mandat, men så småningom måste det kopplas till helheten.'}
+],$('#score6'));
+
+/* ================= MODUL 7: diagnos ================= */
+const SYM=[
+ ['Beslut tar lång tid eftersom mycket måste upp till ledningen',{1:1,3:1}],
+ ['Medarbetare får inte avgöra frågor de själva kan bäst',{1:2}],
+ ['Enheter krockar om resurser, scheman eller kunder',{2:2}],
+ ['Samma konflikter löses om och om igen av chefer',{2:1,3:1}],
+ ['Allt hänger på några få nyckelpersoner som håller ihop det',{2:1,1:1}],
+ ['Enheterna rapporterar samma sak i flera olika processer',{3:2}],
+ ['Enheter optimerar sitt eget resultat på helhetens bekostnad',{3:2}],
+ ['Rapporterna ser bra ut, men verkligheten är en annan',{'3s':2}],
+ ['Dåliga nyheter når ledningen sent eller inte alls',{alg:2,'3s':1}],
+ ['Ledningen överraskas av förändringar i omvärlden',{4:2}],
+ ['Nya idéer dör för att de mäts som den vanliga verksamheten',{4:2}],
+ ['Strategin får inga följder i budget och planering',{4:1,3:1}],
+ ['Ledningsgruppen ägnar mötena åt driftfrågor och enskilda ärenden',{5:2}],
+ ['Det är oklart vad organisationen är till för, eller delarna har olika bilder',{5:2}],
+ ['Ledningen styr direkt två nivåer ned och går förbi mellancheferna',{1:1,3:1}]];
+const SNAME={'1':'System 1, verksamhetens autonomi','2':'System 2, samordning','3':'System 3, styrning här och nu','3s':'System 3*, granskning','4':'System 4, omvärld och framtid','5':'System 5, identitet och balans','alg':'larmvägarna'};
+$('#symList').innerHTML=SYM.map((s,i)=>`<label><input type="checkbox" data-i="${i}"> ${s[0]}</label>`).join('');
+function setSym(arr){const st=arr||[];$('#symList').querySelectorAll('input').forEach(c=>c.checked=st.includes(+c.dataset.i));store.set('sym',st);drawDiag()}
+function drawDiag(){const on=[...$('#symList').querySelectorAll('input:checked')].map(c=>+c.dataset.i);store.set('sym',on);
+  const w={};on.forEach(i=>Object.entries(SYM[i][1]).forEach(([k,v])=>w[k]=(w[k]||0)+v));
+  document.querySelectorAll('#vsmDiag .hit').forEach(g=>{const v=w[g.dataset.s]||0;g.classList.remove('w1','w2','w3');if(v)g.classList.add(v>=4?'w3':v>=2?'w2':'w1')});
+  const m=$('#symMsg');const top=Object.entries(w).sort((a,b)=>b[1]-a[1]);
+  if(!top.length){m.className='okmsg';m.textContent='Kryssa i de symtom du känner igen.';return}
+  const hi=top.filter(x=>x[1]===top[0][1]).map(x=>SNAME[x[0]]);
+  m.className=top[0][1]>=4?'warn':'okmsg';
+  m.textContent=`Symtomen pekar främst på ${hi.join(' och ')}.`+(top.length>1&&top[1][1]<top[0][1]?` Därefter ${SNAME[top[1][0]]}.`:'')+' Pröva hypotesen med frågor och belägg innan du drar slutsatser.'}
+$('#symList').addEventListener('change',drawDiag);$('#symClear').addEventListener('click',()=>setSym([]));
+document.querySelectorAll('#vsmDiag .hit').forEach(g=>{g.removeAttribute('tabindex');g.removeAttribute('role')});
+cards($('#exps7'),[
+ {h:'Fabriken',q:'Säljavdelningen lovar leveranstider som produktionen inte klarar. Varje vecka löser produktions- och säljchefen konflikter om vilken order som går först, och lagret växlar mellan brist och överskott. Vilken funktion är svagast?',o:['System 2, samordning','System 4, omvärld och framtid','System 5, identitet'],a:0,w:'Konflikter i gränssnittet, chefer som löser dem en och en, och svängningar i lagret är klassiska tecken på svag samordning. En gemensam planeringsprocess och ett gemensamt orderläge vore ett första steg.',p:[2,3,4]},
+ {h:'Vårdorganisationen',q:'Ledningsgruppens möten handlar om enskilda avvikelser och budgetposter. Strategin har inte uppdaterats på tre år, och en ny aktör har tagit patienter utan att någon reagerat. Vilken funktion är svagast?',o:['System 1, verksamheten','System 4 och 5: ledningen har dragits ner i driften, och ingen ser framåt','System 2, samordning'],a:1,w:'När högsta ledningen ägnar sig åt System 3:s frågor finns ingen som håller balansen mot framtiden, och System 4 tynar bort. Det är en av de vanligaste patologierna.',p:[12,9,11]},
+ {h:'Myndigheten',q:'Enheterna lämnar månadsrapporter i fyra olika system. Alla nyckeltal är gröna. När en extern granskning görs visar det sig att handläggningen har stora brister som ingen rapporterat. Vad brister?',o:['System 3* och larmvägarna','System 4','System 2'],a:0,w:'Många rapporter men ingen direkt insyn, och dåliga nyheter som inte når fram. Ledningen behöver färre rapporter och mer egen granskning, i en kultur där det är säkert att larma.',p:[5,7,8]}
+],setSym,'v-modul-7');
+quiz($('#quiz7'),'m7',[
+ {q:'Vilken är System 5:s viktigaste praktiska uppgift?',o:['Att godkänna budgeten','Att hålla balansen mellan System 3 och 4 utifrån organisationens identitet','Att rekrytera chefer'],a:1,w:'När driften och framtiden drar åt olika håll är det System 5 som avgör.'},
+ {q:'Vad betyder att "ett systems syfte är det det gör"?',o:['Att visionen alltid stämmer','Att den verkliga identiteten syns i handling, inte i visionsdokument','Att syftet är oviktigt'],a:1,w:'Beers uttryck uppmanar oss att jämföra det organisationen säger med det den faktiskt gör.'},
+ {q:'Vad innebär det att System 5 kollapsar in i System 3?',o:['Att styrelsen eller högsta ledningen detaljstyr driften','Att två avdelningar slås ihop','Att System 3 blir större'],a:0,w:'Då saknas balans mot framtiden, och ingen håller identiteten.'},
+ {q:'Vad lägger VSM till i förändringsarbete?',o:['En tidsplan','Frågan om vilken struktur förändringen behöver och vilken struktur den förändrar','En budget'],a:1,w:'En förändring av System 1 ändrar också vad som måste samordnas. Och förändringsförmågan behövs på flera nivåer.'},
+ {q:'Hur bör en patologilista användas?',o:['Som facit','För att ställa frågor och formulera hypoteser som prövas med belägg','För att sätta betyg på chefer'],a:1,w:'Samma symtom kan ha olika orsaker. Diagnosen kräver belägg.'}
+],$('#score7'));
+
+/* ================= MODUL 8: diagnosen ================= */
+const REPS=[['Sammanfattning och rekommendationer','De viktigaste iakttagelserna, de tre åtgärder du rekommenderar, på vilken nivå, och vad som ska följas upp. Högst en sida. Skrivs sist.'],['Systemet i fokus, syfte och omvärld','Vad systemet gör i praktiken, vilken omvärld det möter, obalanser i varietet, dämpare och förstärkare. (Modul 1)'],['Rekursion och System 1','Nivån ovanför och nedanför, primära aktiviteter och stöd, hur verksamheten är uppdelad, vilka beslut som fattas var. (Modul 2)'],['Samordning, System 2','Delade resurser och gränssnitt, svängningar, befintliga samordningsmekanismer och vem som äger dem. (Modul 3)'],['Sammanhållning och granskning, System 3 och 3*','Resursförhandlingen, rapporteringsprocesser och överlapp, direkt granskning, mått som blivit mål. (Modul 4)'],['Prestation och larm','Vad som mäts, aktualitet, kapabilitet och potential, hur ledningen reagerar på variation, larmvägar. (Modul 5)'],['Omvärld och framtid, System 4','Strategiska risker, var omvärldsbevakning och strategiarbete sker, dialogen med System 3, innovation. (Modul 6)'],['Identitet, styrning och patologier, System 5','Uttalat och verkligt syfte, vem som håller balansen, styrningens roll, vilka patologier du ser och vad som orsakar dem. (Modul 7)']];
+const rs=store.get('rep',{t:[],co:'',ri:''});
+$('#rep').innerHTML=REPS.map((r,i)=>`<div style="padding:10px 0;border-top:1px solid var(--line)"><label for="rp${i}" style="font-weight:600;display:block">${i+1}. ${r[0]}</label><p class="note" style="margin:.2em 0 .5em">${r[1]}</p><textarea id="rp${i}" rows="${i?5:4}" style="width:100%;font:16px/1.5 Inter,sans-serif;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical"></textarea></div>`).join('');
+REPS.forEach((r,i)=>{$('#rp'+i).value=rs.t[i]||''});$('#rCo').value=rs.co||'';$('#rRi').value=rs.ri||'';
+const words=s=>(s.trim().match(/\S+/g)||[]).length;
+function saveRep(){const d={t:REPS.map((r,i)=>$('#rp'+i).value),co:$('#rCo').value,ri:$('#rRi').value};store.set('rep',d);
+  const wc=d.t.map(words),tot=wc.reduce((a,b)=>a+b,0),st=wc.filter(x=>x>0).length;
+  $('#repWords').textContent=fmt(tot);$('#repDone').textContent=st+' av 8';
+  const short=['Sammanfattning','Systemet i fokus','System 1','System 2','System 3 och 3*','Prestation','System 4','System 5'];
+  $('#repBars').innerHTML=REPS.map((r,i)=>`<div class="br"><span>${i+1}. ${short[i]}</span><div class="tr"><i style="width:${Math.min(100,wc[i]/300*100)}%;background:${wc[i]>=150?'var(--ok)':'var(--water)'}"></i></div><span class="v">${wc[i]}</span></div>`).join('')+'<p class="note">Riktmärke: 150–300 ord per avsnitt</p>'}
+$('#v-modul-8').addEventListener('input',e=>{if(e.target.matches('textarea,#rCo,#rRi'))saveRep()});
+function repText(){const co=$('#rCo').value.trim()||'Organisationen',ri=$('#rRi').value.trim();
+  return `# VSM-diagnos: ${co}${ri?', system i fokus: '+ri:''}\n\n`+REPS.map((r,i)=>`## ${i+1}. ${r[0]}\n\n${$('#rp'+i).value.trim()||'(inte skrivet än)'}\n`).join('\n')}
+$('#repCopy').addEventListener('click',()=>{const t=repText(),m=$('#repMsg');
+  try{navigator.clipboard.writeText(t).then(()=>{m.textContent='Diagnosen är kopierad. Klistra in den i ett dokument.'},()=>{m.textContent='Kopieringen stoppades av webbläsaren. Markera texten i rutorna och kopiera dem manuellt.'})}catch(e){m.textContent='Kopiering stöds inte här. Markera texten i rutorna och kopiera dem manuellt.'}});
+let clr=false;
+$('#repClear').addEventListener('click',()=>{const m=$('#repMsg');if(!clr){clr=true;$('#repClear').textContent='Klicka igen för att rensa allt';m.textContent='All text i diagnosen tas bort. Kopiera den först om du vill behålla den.';setTimeout(()=>{clr=false;$('#repClear').textContent='Rensa'},5000);return}
+  REPS.forEach((r,i)=>$('#rp'+i).value='');$('#rCo').value='';$('#rRi').value='';clr=false;$('#repClear').textContent='Rensa';saveRep();m.textContent='Diagnosen är rensad.'});
+
+/* init */
+drawVar();drawAuto();drawOsc();drawMon();drawAlg();drawIdx();drawBal();setSym(store.get('sym',[]));saveRep();prog();route();
+}
+</script>
+</body>
+</html>
